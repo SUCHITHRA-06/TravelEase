@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transport | TravelEase</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">Travel<span>Ease</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="destinations.html">Destinations</a></li>
+            <li><a href="trips.html">My Trips</a></li>
+            <li><a href="transport.html" class="active">Transport</a></li>
+            <li><a href="stay.html">Stay</a></li>
+            <li><a href="feedback.html">Feedback</a></li>
+        </ul>
+        <div id="user-status">
+            <button onclick="toggleModal('login-modal')" class="btn-login">Login</button>
+        </div>
+    </nav>
+
+    <header class="page-header"
+        style="height: 50vh; background: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1436491865332-7a61a109c0f5?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
+        <div class="hero-content">
+            <h1>Premium Transport</h1>
+            <p>Seamless travel connections across all transport modes</p>
+            <button onclick="toggleModal('transport-modal')" class="btn-main" style="margin-top: 2rem;">Find Transport
+                Now</button>
+        </div>
+    </header>
+
+    <section class="container">
+        <div class="section-header">
+            <h2>Why Choose TravelEase Transport?</h2>
+            <p>Reliable, safe, and curated travel options for your next destination</p>
+        </div>
+        <div class="grid">
+            <div class="card" style="padding: 2rem; text-align: center;">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">✈️</div>
+                <h3>Express Flights</h3>
+                <p>Fast and comfortable connections to major cities.</p>
+            </div>
+            <div class="card" style="padding: 2rem; text-align: center;">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">🚂</div>
+                <h3>Scenic Rail</h3>
+                <p>Experience the beauty of the landscape at your own pace.</p>
+            </div>
+            <div class="card" style="padding: 2rem; text-align: center;">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">🚌</div>
+                <h3>Luxury Coaches</h3>
+                <p>Economic and flexible travel for any group size.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transport Modal -->
+    <div id="transport-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="toggleModal('transport-modal')">&times;</span>
+            <div class="modal-header">
+                <h3>Book Transportation</h3>
+                <p>Flights, Trains, and Buses at your fingertips</p>
+            </div>
+            <form id="transForm" class="booking-form">
+                <div class="input-row">
+                    <div class="form-group">
+                        <label for="tFrom">From</label>
+                        <input type="text" id="tFrom" placeholder="City or Airport" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tTo">To</label>
+                        <input type="text" id="tTo" placeholder="City or Airport" required>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <label for="tMode">Mode of Transport</label>
+                        <select id="tMode" required>
+                            <option value="">Select Mode</option>
+                            <option value="Flight">Flight</option>
+                            <option value="Train">Train</option>
+                            <option value="Bus">Bus</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tPassengers">Passengers</label>
+                        <input type="number" id="tPassengers" min="1" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tDate">Travel Date</label>
+                        <input type="date" id="tDate" required>
+                    </div>
+                </div>
+                <button type="button" onclick="validateTransport()" class="btn-form">Search Tickets</button>
+                <p id="tError" class="error-msg"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content small border-top-orange">
+            <span class="close" onclick="toggleModal('login-modal')">&times;</span>
+            <div class="modal-header">
+                <h3>Welcome Back</h3>
+                <p>Login to book transport</p>
+            </div>
+            <form id="login-form" class="booking-form">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="email@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-pass">Password</label>
+                    <input type="password" id="login-pass" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-form">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="rich-footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="logo">Travel<span>Ease</span></div>
+                <p>Leading the way in premium travel experiences since 2024.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 TravelEase.</p>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+
+</html>

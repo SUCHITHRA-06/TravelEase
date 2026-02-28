@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback | TravelEase</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">Travel<span>Ease</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="destinations.html">Destinations</a></li>
+            <li><a href="trips.html">My Trips</a></li>
+            <li><a href="transport.html">Transport</a></li>
+            <li><a href="stay.html">Stay</a></li>
+            <li><a href="feedback.html" class="active">Feedback</a></li>
+        </ul>
+        <div id="user-status">
+            <button onclick="toggleModal('login-modal')" class="btn-login">Login</button>
+        </div>
+    </nav>
+
+    <header class="page-header"
+        style="height: 40vh; background: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
+        <div class="hero-content">
+            <h1>Your Voice Matters</h1>
+            <p>Help us make TravelEase the world's most loved travel companion</p>
+        </div>
+    </header>
+
+    <section id="feedback" class="container">
+        <div class="page border-top-orange" style="max-width: 600px;">
+            <div class="section-header">
+                <h2>Share Your Experience</h2>
+                <p>We value every feedback to improve our services.</p>
+            </div>
+            <form id="fbForm" class="booking-form">
+                <div class="form-group">
+                    <label for="fbName">Name</label>
+                    <input type="text" id="fbName" placeholder="Your name" required>
+                </div>
+                <div class="form-group">
+                    <label for="fbMsg">Message</label>
+                    <textarea id="fbMsg" placeholder="Tell us about your trip..." required></textarea>
+                </div>
+                <button type="button" onclick="submitFeedback()" class="btn-form">Submit Feedback</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content small border-top-orange">
+            <span class="close" onclick="toggleModal('login-modal')">&times;</span>
+            <div class="modal-header">
+                <h3>Welcome Back</h3>
+                <p>Login to provide feedback</p>
+            </div>
+            <form id="login-form" class="booking-form">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="email@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-pass">Password</label>
+                    <input type="password" id="login-pass" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-form">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="rich-footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="logo">Travel<span>Ease</span></div>
+                <p>Leading the way in premium travel experiences since 2024.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 TravelEase.</p>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+
+</html>
