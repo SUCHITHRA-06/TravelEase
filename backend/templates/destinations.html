@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Destinations | TravelEase{% endblock %}
+
+{% block content %}
+<header class="page-header"
+    style="height: 40vh; background: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
+    <div class="hero-content">
+        <h1>Our Destinations</h1>
+        <p>Explore our curated list of world-class locations</p>
+        <div class="search-container search-rich" style="margin-top: 2rem;">
+            <div class="search-icon">🔍</div>
+            <input type="text" id="destSearch" placeholder="Type destination, category or theme...">
+            <button onclick="searchDestinationsLocal()" class="btn-main">Search</button>
+        </div>
+    </div>
+</header>
+
+<section class="container reveal">
+    <div class="section-header">
+        <h2>All Destinations</h2>
+        <p>Explore the world's most breathtaking locations</p>
+    </div>
+    <div id="dest-grid" class="grid">
+        {% for dest in destinations %}
+        <div class="card reveal" data-category="{{ dest.category }}">
+            <div class="card-image-wrap">
+                <span class="category-badge">{{ dest.category }}</span>
+                <img src="{{ dest.image }}" alt="{{ dest.name }}">
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <h3>{{ dest.name }}</h3>
+                    <div class="rating">⭐ {{ dest.rating }}</div>
+                </div>
+                <p class="dest-desc">{{ dest.description }}</p>
+                <div class="card-footer">
+                    <span class="price">₹{{ dest.price }}</span>
+                    <button onclick="openBooking({{ dest.id }})" class="btn-main-sm">Book</button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; grid-column: 1/-1;">No destinations found.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    var destinationsData = [
+        {% for dest in destinations %}
+    {
+        id: {{ dest.id }},
+        name: "{{ dest.name|escapejs }}",
+        price: {{ dest.price }},
+        category: "{{ dest.category|escapejs }}",
+        rating: {{ dest.rating }},
+        desc: "{{ dest.description|escapejs }}",
+        img: "{{ dest.image|escapejs }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+    ];
+    if (typeof destinations === 'undefined') { var destinations = []; }
+    destinationsData.forEach(function(d) { destinations.push(d); });
+
+    function searchDestinationsLocal() {
+        const term = document.getElementById('destSearch').value.toLowerCase();
+        const grid = document.getElementById('dest-grid');
+        const filtered = destinationsData.filter(d => d.name.toLowerCase().includes(term) || (d.category && d.category.toLowerCase().includes(term)));
+
+        if (filtered.length === 0) {
+            grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1;">No destinations found matching your search.</p>';
+            return;
+        }
+
+        grid.innerHTML = filtered.map(dest => `
+            <div class="card reveal visible">
+                <div class="card-image-wrap">
+                    <img src="${dest.img}" alt="${dest.name}">
+                    <span class="category-badge">${dest.category}</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-header">
+                        <h3>${dest.name}</h3>
+                        <div class="rating">⭐ ${dest.rating}</div>
+                    </div>
+                    <p class="dest-desc">${dest.desc}</p>
+                    <div class="card-footer">
+                        <span class="price">₹${dest.price}</span>
+                        <button onclick="openBooking(${dest.id})" class="btn-main-sm">Book</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+</script>
+{% endblock %}

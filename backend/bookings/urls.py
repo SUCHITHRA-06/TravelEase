@@ -1,0 +1,9 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('trips/', views.my_trips, name='trips'),
+    path('book/', views.book_destination, name='book_destination'),
+    path('cancel/<int:booking_id>/', views.cancel_booking, name='cancel_booking'),
+    path('edit/<int:booking_id>/', views.edit_booking, name='edit_booking'),
+]

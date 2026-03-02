@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}TravelEase | Your Journey Starts Here{% endblock %}
+
+{% block content %}
+<header class="hero-reveal">
+    <div class="hero-content">
+        <h1>Travel Beyond Your <span>Imagination</span></h1>
+        <p class="hero-subtitle">Discover the most beautiful places in the world with TravelEase.</p>
+        <div class="search-container reveal">
+            <input type="text" id="destSearchHome" placeholder="Where do you want to go?">
+            <button
+                onclick="window.location.href='/destinations/?q=' + encodeURIComponent(document.getElementById('destSearchHome').value)">Explore
+                Now</button>
+        </div>
+    </div>
+</header>
+
+<section id="destinations" class="container reveal">
+    <div class="section-header">
+        <h2>Featured Destinations</h2>
+        <p>Hand-picked locations for your next unforgettable journey</p>
+    </div>
+
+    <div class="grid">
+        {% for dest in featured_destinations %}
+        <div class="card reveal">
+            <div class="card-image-wrap">
+                <span class="category-badge">{{ dest.category }}</span>
+                <img src="{{ dest.image }}" alt="{{ dest.name }}">
+            </div>
+            <div class="card-body">
+                <div class="card-header">
+                    <h3>{{ dest.name }}</h3>
+                    <div class="rating">⭐ {{ dest.rating }}</div>
+                </div>
+                <p class="dest-desc">{{ dest.description }}</p>
+                <div class="card-footer">
+                    <span class="price">₹{{ dest.price }}</span>
+                    <button onclick="openBooking({{ dest.id }})" class="btn-main-sm">Book</button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; grid-column: 1/-1;">No featured destinations available yet.</p>
+        {% endfor %}
+    </div>
+    <div style="text-align: center; margin-top: 3rem;">
+        <a href="{% url 'destinations' %}" class="btn-main">View All Destinations</a>
+    </div>
+</section>
+
+<section id="aboutus" class="container reveal">
+    <div class="about-card"
+        style="background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 1)); border: 1px solid var(--primary-100); box-shadow: var(--shadow-lg);">
+        <h2 style="font-size: 2.5rem; text-align: center; margin-bottom: 2.5rem;">The TravelEase <span>Experience</span>
+        </h2>
+        <div class="about-content">
+            <div class="about-text">
+                <p style="font-size: 1.25rem; color: var(--slate-600); line-height: 1.8;">TravelEase is your premier
+                    companion for exploring the world. We specialize in providing seamless
+                    booking experiences for the most beautiful destinations across India and beyond. Our mission is to
+                    transform every journey into a lifelong memory.</p>
+                <div style="margin-top: 2rem; display: flex; gap: 1.5rem;">
+                    <div
+                        style="background: var(--primary-50); padding: 1.5rem; border-radius: var(--radius-md); flex: 1; border-left: 4px solid var(--primary-500);">
+                        <h4 style="color: var(--primary-700);">Safety First</h4>
+                        <p style="font-size: 0.9rem;">Verified transport and accommodations for your peace of mind.</p>
+                    </div>
+                    <div
+                        style="background: var(--primary-50); padding: 1.5rem; border-radius: var(--radius-md); flex: 1; border-left: 4px solid var(--primary-500);">
+                        <h4 style="color: var(--primary-700);">Best Value</h4>
+                        <p style="font-size: 0.9rem;">Premium services at competitive prices with no hidden costs.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="about-stats" style="display: flex; gap: 1rem; justify-content: center;">
+                <div class="stat"><span class="counter" data-target="15000">0</span>Travelers</div>
+                <div class="stat"><span class="counter" data-target="650">0</span>Destinations</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Booking Modal (Moved to base.html but keeping data passing logic) -->
+<div id="booking-modal-data" style="display:none;">
+    {% for dest in featured_destinations %}
+    <div id="dest-data-{{ dest.id }}" data-name="{{ dest.name }}" data-price="{{ dest.price }}"></div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Since we removed static destinations array from script.js, we provide it here for the current page
+    if (typeof destinations === 'undefined') {
+        var destinations = [];
+    }
+    {% for dest in featured_destinations %}
+    destinations.push({
+        id: {{ dest.id }},
+        name: "{{ dest.name|escapejs }}",
+        price: {{ dest.price }},
+        category: "{{ dest.category|escapejs }}",
+        rating: {{ dest.rating }},
+        desc: "{{ dest.description|escapejs }}",
+        img: "{{ dest.image|escapejs }}"
+    });
+    {% endfor %}
+</script>
+{% endblock %}

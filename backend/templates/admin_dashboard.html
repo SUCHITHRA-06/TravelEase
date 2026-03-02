@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard | TravelEase{% endblock %}
+
+{% block content %}
+<header class="page-header"
+    style="height: 25vh; background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.9)), url('https://images.unsplash.com/photo-1454165833767-027ffea9e7a7?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
+    <div class="hero-content">
+        <h1>Admin Control <span>Center</span></h1>
+        <p>Total overview of the TravelEase ecosystem</p>
+    </div>
+</header>
+
+<section class="container" style="margin-top: 2rem;">
+    <div class="about-stats"
+        style="margin-bottom: 3.5rem; display: flex; justify-content: space-around; background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--glass-border); padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--glass-shadow);">
+        <div class="stat"><span class="counter" data-target="{{ users_count }}">{{ users_count }}</span>Total Users
+        </div>
+        <div class="stat"><span class="counter" data-target="{{ bookings_count }}">{{ bookings_count }}</span>Active
+            Bookings</div>
+        <div class="stat"><span class="counter" data-target="{{ destinations_count }}">{{ destinations_count
+                }}</span>Global Destinations</div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+        <!-- Destinations Management -->
+        <div class="about-card"
+            style="padding: 2rem; background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border);">
+            <h3 style="margin-bottom: 1.5rem;">📍 Destinations ({{ destinations_count }})</h3>
+            <div
+                style="max-height: 400px; overflow-y: auto; overflow-x: hidden; border-radius: var(--radius-md); background: rgba(255,255,255,0.4);">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--slate-200); background: var(--slate-50);">
+                            <th
+                                style="padding: 1rem; font-size: 0.8rem; text-transform: uppercase; color: var(--slate-600);">
+                                Name</th>
+                            <th
+                                style="padding: 1rem; font-size: 0.8rem; text-transform: uppercase; color: var(--slate-600);">
+                                Price</th>
+                            <th
+                                style="padding: 1rem; font-size: 0.8rem; text-transform: uppercase; color: var(--slate-600);">
+                                Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dest in destinations %}
+                        <tr style="border-bottom: 1px solid rgba(0,0,0,0.05); transition: background 0.3s ease;">
+                            <td style="padding: 1rem; font-weight: 600;">{{ dest.name }}</td>
+                            <td style="padding: 1rem; color: var(--primary-600); font-weight: 700;">₹{{ dest.price }}
+                            </td>
+                            <td style="padding: 1rem;">
+                                <a href="/admin/destinations/destination/{{ dest.id }}/change/" target="_blank"
+                                    class="btn-main-sm" style="padding: 0.4rem 1rem; font-size: 0.75rem;">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 2rem; border-top: 1px solid var(--slate-200); padding-top: 1.5rem;">
+                <h4 style="margin-bottom: 1rem; font-size: 1.1rem;">✨ Quick Add Destination</h4>
+                <form action="{% url 'add_destination' %}" method="post" class="booking-form"
+                    style="display: grid; gap: 1rem;">
+                    {% csrf_token %}
+                    <input type="text" name="name" placeholder="Destination Name" required>
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="number" name="price" placeholder="Price (₹)" required style="flex: 1;">
+                        <input type="text" name="category" placeholder="Category" required style="flex: 1;">
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="number" step="0.1" name="rating" placeholder="Rating (0-5)" required
+                            style="flex: 1;">
+                        <input type="url" name="image" placeholder="Image URL" required style="flex: 2;">
+                    </div>
+                    <textarea name="description" placeholder="Short description for travelers..." required
+                        rows="3"></textarea>
+                    <button type="submit" class="btn-form">Publish Destination</button>
+                </form>
+            </div>
+        </div>
+
+        {% comment %} Previous Recent Bookings and User Feedback cards remain as they are {% endcomment %}
+
+        <!-- Recent Bookings -->
+        <div class="about-card"
+            style="padding: 2rem; background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border);">
+            <h3 style="margin-bottom: 1.5rem;">🕒 Recent Bookings</h3>
+            <div style="max-height: 400px; overflow-y: auto; margin-top: 1rem; padding-right: 0.5rem;">
+                <ul style="list-style: none; display: grid; gap: 1rem;">
+                    {% for booking in bookings %}
+                    <li class="booking-item status-{{ booking.status|lower }}"
+                        style="padding: 1.25rem; background: rgba(255,255,255,0.4); border-radius: var(--radius-md); border: 1px solid rgba(0,0,0,0.05); transition: transform 0.3s ease;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong style="font-size: 1rem; color: var(--slate-900);">📍 {{ booking.destination.name
+                                }}</strong>
+                            <span style="font-size: 0.75rem; font-weight: 700; color: var(--slate-600);">#{{ booking.id
+                                }}</span>
+                        </div>
+                        <div
+                            style="margin-top: 0.5rem; display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--slate-600);">
+                            <span>👤 {{ booking.user.email }}</span>
+                            <span>📅 {{ booking.created_at|date:"M d, H:i" }}</span>
+                        </div>
+                        <div
+                            style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+                            <span
+                                class="trip-status {% if booking.status == 'Booked' %}status-upcoming{% elif booking.status == 'Cancelled' %}status-cancelled{% else %}status-completed{% endif %}"
+                                style="font-size: 0.7rem;">{{ booking.status }}</span>
+                            {% if booking.status == 'Booked' %}
+                            <form action="{% url 'cancel_booking' booking.id %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    style="background: none; border: none; color: #ef4444; font-size: 0.75rem; font-weight: 700; cursor: pointer; text-decoration: underline;">Cancel
+                                    Action</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- User Feedback -->
+        <div class="about-card"
+            style="padding: 2rem; background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border);">
+            <h3 style="margin-bottom: 1.5rem;">💌 User Feedback</h3>
+            <div style="max-height: 400px; overflow-y: auto; margin-top: 1rem; padding-right: 0.5rem;">
+                {% for fb in feedbacks %}
+                <div
+                    style="margin-bottom: 1rem; padding: 1.25rem; background: rgba(255,255,255,0.4); border-radius: var(--radius-md); border: 1px solid rgba(0,0,0,0.05);">
+                    <p style="font-style: italic; color: var(--slate-900); font-size: 1rem; line-height: 1.5;">"{{
+                        fb.message }}"</p>
+                    <div
+                        style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 600; color: var(--slate-600);">
+                        <span style="color: var(--primary-600);">👤 {{ fb.user.email }}</span>
+                        <span>🗓️ {{ fb.created_at|timesince }} ago</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; padding: 2rem; color: var(--slate-400);">
+                    <p>No feedback received yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Transport & Stay Management -->
+        <div class="about-card"
+            style="padding: 2rem; background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border);">
+            <h3 style="margin-bottom: 1.5rem;">⚙️ Resource Management</h3>
+            <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 2.5rem;">
+                <!-- Transport Form -->
+                <div>
+                    <h4 style="margin-bottom: 1rem; color: var(--slate-900);">🚄 Quick Add Transport</h4>
+                    <form action="{% url 'add_transport' %}" method="post" class="booking-form"
+                        style="display: grid; gap: 0.75rem;">
+                        {% csrf_token %}
+                        <input type="text" name="name" placeholder="Carrier Name (e.g. Indigo)" required>
+                        <input type="text" name="type" placeholder="Type (e.g. Flight)" required>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <input type="number" name="price" placeholder="Ticket Price" required style="flex: 1;">
+                            <input type="number" name="available_seats" placeholder="Seats" required style="flex: 1;">
+                        </div>
+                        <button type="submit" class="btn-form">Register Transport</button>
+                    </form>
+                </div>
+
+                <!-- Stay Form -->
+                <div>
+                    <h4 style="margin-bottom: 1rem; color: var(--slate-900);">🏨 Quick Add Stay</h4>
+                    <form action="{% url 'add_stay' %}" method="post" class="booking-form"
+                        style="display: grid; gap: 0.75rem;">
+                        {% csrf_token %}
+                        <input type="text" name="name" placeholder="Hotel Name" required>
+                        <input type="text" name="type" placeholder="Type (e.g. Resort)" required>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <input type="number" name="price_per_night" placeholder="Price/Night" required
+                                style="flex: 1;">
+                            <input type="number" name="available_rooms" placeholder="Rooms" required style="flex: 1;">
+                        </div>
+                        <button type="submit" class="btn-form">Register Property</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

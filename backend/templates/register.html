@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register | TravelEase{% endblock %}
+
+{% block content %}
+<header class="page-header"
+    style="height: 30vh; background: var(--bg-900); display: flex; align-items: center; justify-content: center;">
+    <div class="hero-content">
+        <h1>Join TravelEase</h1>
+        <p>Create an account to start your journey</p>
+    </div>
+</header>
+
+<section class="container">
+    <div class="about-card" style="max-width: 500px; margin: 0 auto;">
+        {% if messages %}
+        <div class="messages" style="margin-bottom: 2rem;">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}"
+                style="padding: 1rem; border-radius: 8px; background: {% if message.tags == 'success' %}#dcfce7{% else %}#fee2e2{% endif %}; color: {% if message.tags == 'success' %}#166534{% else %}#991b1b{% endif %}; margin-bottom: 1rem;">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form action="{% url 'register' %}" method="post" class="booking-form">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field.errors }}
+                <input type="{{ field.field.widget.input_type|default:'text' }}" name="{{ field.html_name }}"
+                    id="{{ field.id_for_label }}" class="form-control" placeholder="{{ field.label }}" required
+                    style="width: 100%; padding: 0.8rem 1.2rem; border-radius: 8px; border: 1px solid var(--bg-700); background: var(--bg-800); color: white;">
+                {% if field.name == 'password1' or field.name == 'password' %}
+                <div class="password-requirements"
+                    style="font-size: 0.75rem; color: var(--bg-400); margin-top: 0.8rem; padding: 0.8rem; background: rgba(0,0,0,0.1); border-radius: 8px; border: 1px dashed var(--bg-700);">
+                    <p style="margin-bottom: 0.4rem; font-weight: 700; color: var(--primary-500);">🔐 Password
+                        Requirements:</p>
+                    <ul style="list-style: none; padding-left: 0.5rem; display: grid; gap: 0.2rem;">
+                        <li>• Minimum 8 characters long</li>
+                        <li>• At least one alphabet letter</li>
+                        <li>• At least one numerical digit (0-9)</li>
+                    </ul>
+                </div>
+                {% elif field.help_text %}
+                <p class="help" style="font-size: 0.8rem; color: var(--bg-400); margin-top: 0.5rem;">{{
+                    field.help_text|safe }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn-form">Create Secure Account</button>
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <p>Already have an account? <a href="#" onclick="toggleModal('login-modal')"
+                        style="color: var(--primary-500);">Login here</a></p>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

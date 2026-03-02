@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Trips | TravelEase{% endblock %}
+
+{% block content %}
+<header class="page-header"
+    style="height: 30vh; background: var(--bg-900); display: flex; align-items: center; justify-content: center;">
+    <div class="hero-content">
+        <h1>My Travel Journal</h1>
+        <p>Manage your upcoming and past adventures</p>
+    </div>
+</header>
+
+<section class="container">
+    <div id="trip-list" class="trip-container">
+        {% for booking in bookings %}
+        <div class="trip-card-modern reveal visible">
+            <div class="trip-card-header">
+                <div class="trip-main-info">
+                    <span class="trip-id">#TRP-{{ booking.id }}</span>
+                    <h3>📍 {{ booking.destination.name }}</h3>
+                </div>
+                <span
+                    class="trip-status {% if booking.status == 'Booked' %}status-upcoming{% elif booking.status == 'Cancelled' %}status-cancelled{% else %}status-completed{% endif %}">
+                    {{ booking.status }}
+                </span>
+            </div>
+
+            <div class="trip-card-body">
+                <div class="detail-item">
+                    <span class="label">📅 Date</span>
+                    <span class="value">{{ booking.date }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">✈️ Transport</span>
+                    <span class="value">{{ booking.transport_type }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">🏨 Stay</span>
+                    <span class="value">{{ booking.stay_type }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">👥 Passengers</span>
+                    <span class="value">{{ booking.passengers }}</span>
+                </div>
+            </div>
+
+            <div class="trip-card-footer">
+                <div class="trip-total">
+                    Total: <span>₹{{ booking.total_price }}</span>
+                </div>
+                <div class="trip-actions">
+                    {% if booking.status == 'Booked' %}
+                    <button class="btn-action edit-trip-btn" data-id="{{ booking.id }}"
+                        data-dest="{{ booking.destination.name|escapejs }}" data-date="{{ booking.date|escapejs }}"
+                        data-transport="{{ booking.transport_type|escapejs }}"
+                        data-stay="{{ booking.stay_type|escapejs }}" data-passengers="{{ booking.passengers }}">
+                        Edit
+                    </button>
+                    <form action="{% url 'cancel_booking' booking.id %}" method="post"
+                        onsubmit="return confirm('Are you sure you want to cancel this trip?')">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-action cancel">Cancel</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state reveal visible">
+            <div class="empty-icon">🎒</div>
+            <h3>No adventures found!</h3>
+            <p>Your journey list is empty. Explore our popular destinations to start your next chapter.</p>
+            <div class="empty-actions">
+                <a href="{% url 'destinations' %}" class="btn-main">Explore All Destinations</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Edit Modal -->
+<div id="edit-booking-modal" class="modal">
+    <div class="modal-content glass-modal animate-in">
+        <span class="close" onclick="toggleModal('edit-booking-modal')">&times;</span>
+        <div class="modal-header">
+            <h3><i class="icon-pencil"></i> Modify Your Adventure</h3>
+            <p id="edit-dest-display" class="highlight-text"></p>
+        </div>
+        <form action="" method="post" id="edit-booking-form" class="premium-form">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group floating">
+                    <label for="edit-passengers">Number of Passengers</label>
+                    <div class="input-wrapper">
+                        <i class="icon-users"></i>
+                        <input type="number" name="passengers" id="edit-passengers" min="1" value="1" required>
+                    </div>
+                </div>
+                <div class="form-group floating">
+                    <label for="edit-date">Departure Date</label>
+                    <div class="input-wrapper">
+                        <i class="icon-calendar"></i>
+                        <input type="date" name="date" id="edit-date" required>
+                    </div>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group floating">
+                    <label for="edit-transport">Transport Mode</label>
+                    <div class="input-wrapper">
+                        <i class="icon-plane"></i>
+                        <select name="transport_type" id="edit-transport" required>
+                            <option value="Flight">✈️ Flight</option>
+                            <option value="Train">🚄 Train</option>
+                            <option value="Bus">🚌 Bus</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group floating">
+                    <label for="edit-stay">Accommodation</label>
+                    <div class="input-wrapper">
+                        <i class="icon-hotel"></i>
+                        <select name="stay_type" id="edit-stay" required>
+                            <option value="Hotel">🏨 Hotel</option>
+                            <option value="Resort">🏝️ Resort</option>
+                            <option value="Hostel">🏠 Hostel</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="form-actions-premium">
+                <button type="button" class="btn-secondary" onclick="toggleModal('edit-booking-modal')">Cancel</button>
+                <button type="submit" class="btn-primary-gradient">Update Trip Plan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function openEditModal(id, destName, date, transport, stay, passengers) {
+        const modal = document.getElementById('edit-booking-modal');
+        const form = document.getElementById('edit-booking-form');
+        form.action = `/bookings/edit/${id}/`;
+
+        document.getElementById('edit-dest-display').textContent = `📍 ${destName}`;
+        document.getElementById('edit-date').value = date;
+        document.getElementById('edit-passengers').value = passengers;
+        document.getElementById('edit-transport').value = transport;
+        document.getElementById('edit-stay').value = stay;
+
+        // Set min date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('edit-date').setAttribute('min', today);
+
+        toggleModal('edit-booking-modal');
+    }
+</script>
+{% endblock %}

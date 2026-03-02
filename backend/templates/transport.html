@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Transport | TravelEase{% endblock %}
+
+{% block content %}
+<header class="page-header"
+    style="height: 40vh; background: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1436491865332-7a61a109c0f3?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
+    <div class="hero-content">
+        <h1>Travel in Comfort</h1>
+        <p>Choose the best way to reach your dream destination</p>
+    </div>
+</header>
+
+<section class="container reveal">
+    <div class="section-header">
+        <h2>Available Transport</h2>
+        <p>Premium travel options for your journey</p>
+    </div>
+
+    <div class="grid">
+        {% for t in transports %}
+        <div class="card reveal">
+            <div class="card-body">
+                <div class="card-header">
+                    <h3>{{ t.name }}</h3>
+                    <span class="category-badge"
+                        style="background: var(--primary-500); position: relative; top: 0; left: 0;">{{ t.type }}</span>
+                </div>
+                <p class="dest-desc">Direct transport with verified safety standards and comfortable seating.</p>
+                <div class="card-footer">
+                    <span class="price">₹{{ t.price }}</span>
+                    <span style="font-size: 0.85rem; color: var(--slate-600);">{{ t.available_seats }} Seats left</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <p>No transport options available at the moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
