@@ -27,7 +27,7 @@
         <div class="card reveal" data-category="{{ dest.category }}">
             <div class="card-image-wrap">
                 <span class="category-badge">{{ dest.category }}</span>
-                <img src="{{ dest.image }}" alt="{{ dest.name }}">
+                <img src="{{ dest.image }}" alt="{{ dest.name }}" crossorigin="anonymous">
             </div>
             <div class="card-body">
                 <div class="card-header">
@@ -53,18 +53,18 @@
     var destinationsData = [
         {% for dest in destinations %}
     {
-        id: {{ dest.id }},
+        id: { { dest.id } },
         name: "{{ dest.name|escapejs }}",
-        price: {{ dest.price }},
+            price: { { dest.price } },
         category: "{{ dest.category|escapejs }}",
-        rating: {{ dest.rating }},
+            rating: { { dest.rating } },
         desc: "{{ dest.description|escapejs }}",
-        img: "{{ dest.image|escapejs }}"
-    }{% if not forloop.last %},{% endif %}
+            img: "{{ dest.image|escapejs }}"
+    } {% if not forloop.last %}, {% endif %}
     {% endfor %}
     ];
     if (typeof destinations === 'undefined') { var destinations = []; }
-    destinationsData.forEach(function(d) { destinations.push(d); });
+    destinationsData.forEach(function (d) { destinations.push(d); });
 
     function searchDestinationsLocal() {
         const term = document.getElementById('destSearch').value.toLowerCase();
@@ -79,7 +79,7 @@
         grid.innerHTML = filtered.map(dest => `
             <div class="card reveal visible">
                 <div class="card-image-wrap">
-                    <img src="${dest.img}" alt="${dest.name}">
+                    <img src="${dest.img}" alt="${dest.name}" crossorigin="anonymous">
                     <span class="category-badge">${dest.category}</span>
                 </div>
                 <div class="card-body">
@@ -95,6 +95,10 @@
                 </div>
             </div>
         `).join('');
+
+        // Re-trigger reveal and image handling
+        if (typeof handleImageLoad === 'function') handleImageLoad();
+        if (typeof initReveal === 'function') initReveal();
     }
 </script>
 {% endblock %}

@@ -1,61 +1,255 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // Shared initializations
-    updateUI();
-    setupEventListeners();
-    setupScrollProgress();
+console.log('script.js loaded and executing...');
 
-    // Set min date for all date inputs to today
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('DOMContentLoaded fired');
+
+    setupScrollProgress();
+    setupEventListeners();
+
+    // Set min date for date inputs
     const today = new Date().toISOString().split('T')[0];
     document.querySelectorAll('input[type="date"]').forEach(input => {
         input.setAttribute('min', today);
     });
 
-    observeElements();
+    // Start reveal and image handling
+    initReveal();
     handleImageLoad();
     handleDjangoMessages();
+
+    // FORCE REVEAL after 3 seconds in case of catastrophic JS failure or image blocker
+    setTimeout(() => {
+        console.log('Safety reveal triggered');
+        document.querySelectorAll('.reveal, .stat').forEach(el => {
+            el.classList.add('visible');
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+            if (el.classList.contains('stat')) {
+                el.querySelectorAll('.counter').forEach(c => runCountersInElement(c));
+            }
+        });
+    }, 3000);
 });
 
-function handleDjangoMessages() {
-    const messageElements = document.querySelectorAll('.django-message');
-    if (messageElements.length > 0 && typeof showToast === 'function') {
-        messageElements.forEach(el => {
-            showToast(el.dataset.text, el.dataset.tags);
+// Image Reliability & Fallback
+function handleImageLoad() {
+    console.log('Initializing handleImageLoad');
+    const fallbackImage = 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=800&auto=format&fit=crop';
+
+    const processImg = (img) => {
+        if (img.dataset.handled) return;
+        img.dataset.handled = 'true';
+
+        const setVisible = () => {
+            img.classList.add('loaded');
+            const card = img.closest('.card');
+            if (card) {
+                card.classList.add('loaded', 'visible');
+            }
+        };
+
+        const errorFunc = () => {
+            console.log('Image error, applying fallback:', img.src);
+            if (img.src !== fallbackImage) {
+                img.src = fallbackImage;
+                img.onload = setVisible;
+                img.onerror = setVisible;
+            } else {
+                setVisible();
+            }
+        };
+
+        if (img.complete) {
+            if (img.naturalWidth > 0) setVisible();
+            else errorFunc();
+        } else {
+            img.onload = setVisible;
+            img.onerror = errorFunc;
+        }
+
+        // Timeout fallback
+        setTimeout(() => {
+            if (!img.classList.contains('loaded')) {
+                console.log('Image timeout, forcing fallback');
+                errorFunc();
+            }
+        }, 5000);
+    };
+
+    document.querySelectorAll('img').forEach(processImg);
+
+    // Observer for lazy-loaded images or dynamic content
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach(mu => {
+            mu.addedNodes.forEach(node => {
+                if (node.tagName === 'IMG') processImg(node);
+                if (node.querySelectorAll) node.querySelectorAll('img').forEach(processImg);
+            });
+        });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+}
+
+// Scroll Reveal Logic
+function initReveal() {
+    console.log('Initializing initReveal');
+    const reveals = document.querySelectorAll('.reveal, .stat');
+
+    const checkVisibility = () => {
+        const trigger = window.innerHeight * 0.95;
+        reveals.forEach(el => {
+            if (el.classList.contains('visible')) return;
+            const top = el.getBoundingClientRect().top;
+            if (top < trigger) {
+                el.classList.add('visible');
+                if (el.classList.contains('stat')) {
+                    el.querySelectorAll('.counter').forEach(c => runCountersInElement(c));
+                }
+            }
+        });
+    };
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    if (entry.target.classList.contains('stat')) {
+                        entry.target.querySelectorAll('.counter').forEach(c => runCountersInElement(c));
+                    }
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.05, rootMargin: '0px 0px 100px 0px' });
+        reveals.forEach(r => observer.observe(r));
+    }
+
+    window.addEventListener('scroll', checkVisibility);
+    checkVisibility(); // Initial check
+    setTimeout(checkVisibility, 500);
+    setTimeout(checkVisibility, 2000);
+}
+
+// Counters
+function runCountersInElement(counter) {
+    if (!counter || counter.dataset.started) return;
+    counter.dataset.started = 'true';
+    console.log('Starting counter for:', counter.dataset.target);
+
+    const targetString = counter.getAttribute('data-target') || "0";
+    const target = parseInt(targetString.replace(/,/g, '')) || 0;
+    const duration = 2000;
+    const step = target / (duration / 16);
+    let current = 0;
+
+    const update = () => {
+        current += step;
+        if (current < target) {
+            counter.innerText = Math.floor(current).toLocaleString();
+            requestAnimationFrame(update);
+        } else {
+            counter.innerText = target.toLocaleString() + (targetString.includes('+') ? '+' : '');
+        }
+    };
+    requestAnimationFrame(update);
+}
+
+// Modal handling
+function toggleModal(id) {
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    modal.classList.toggle('active');
+    document.body.style.overflow = modal.classList.contains('active') ? 'hidden' : '';
+}
+
+window.addEventListener('click', (e) => {
+    if (e.target.classList.contains('modal')) {
+        e.target.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+});
+
+// Booking Modal Logic
+var currentBookingBasePrice = 0;
+function openBooking(destId) {
+    console.log('Opening booking for ID:', destId);
+    if (typeof window.USER_LOGGED_IN !== 'undefined' && !window.USER_LOGGED_IN) {
+        toggleModal('login-modal');
+        showToast('Please login first to book a trip.', 'warning');
+        return;
+    }
+
+    const source = (typeof destinations !== 'undefined' && destinations.length > 0) ? destinations : (typeof destinationsData !== 'undefined' ? destinationsData : []);
+    const dest = source.find(d => d.id === destId);
+
+    if (!dest) {
+        console.warn('Destination not found in initial arrays, searching DOM data...');
+        const dataEl = document.getElementById(`dest-data-${destId}`);
+        if (dataEl) {
+            currentBookingBasePrice = parseFloat(dataEl.dataset.price) || 0;
+            document.getElementById('book-dest').value = dataEl.dataset.name;
+        } else {
+            console.error('Destination totally not found');
+            return;
+        }
+    } else {
+        currentBookingBasePrice = parseFloat(dest.price) || 0;
+        document.getElementById('book-dest').value = dest.name;
+    }
+
+    document.getElementById('book-dest-id').value = destId;
+    document.getElementById('totalAmount').value = currentBookingBasePrice.toLocaleString('en-IN');
+
+    const passengers = document.getElementById('modalPassengers');
+    if (passengers) passengers.value = 1;
+
+    toggleModal('booking-modal');
+}
+
+// Global Event Listeners
+function setupEventListeners() {
+    const passengers = document.getElementById('modalPassengers');
+    const totalAmount = document.getElementById('totalAmount');
+    if (passengers && totalAmount) {
+        passengers.addEventListener('input', () => {
+            const pax = parseInt(passengers.value) || 1;
+            totalAmount.value = (currentBookingBasePrice * pax).toLocaleString('en-IN');
+        });
+    }
+
+    const paymentForm = document.getElementById('payment-form');
+    if (paymentForm) {
+        paymentForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const mainForm = document.getElementById('global-booking-form');
+            if (mainForm) mainForm.submit();
+        });
+    }
+
+    const openPayment = document.getElementById('open-payment-modal');
+    if (openPayment) {
+        openPayment.addEventListener('click', () => {
+            toggleModal('booking-modal');
+            toggleModal('payment-modal');
         });
     }
 }
 
-function handleImageLoad() {
-    document.querySelectorAll('img').forEach(img => {
-        if (img.complete) {
-            img.classList.add('loaded');
-        } else {
-            img.addEventListener('load', () => img.classList.add('loaded'));
-        }
+function handleDjangoMessages() {
+    document.querySelectorAll('.django-message').forEach(el => {
+        showToast(el.dataset.text, el.dataset.tags);
     });
 }
 
 function showToast(message, type = 'info') {
     const container = document.getElementById('toastContainer');
     if (!container) return;
-
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-
-    // Icon mapping
-    const icons = {
-        'success': '✅',
-        'error': '❌',
-        'info': 'ℹ️',
-        'warning': '⚠️'
-    };
-
+    const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
     toast.innerHTML = `<span>${icons[type] || '✨'}</span> ${message}`;
     container.appendChild(toast);
-
-    // Animate in
     setTimeout(() => toast.classList.add('show'), 100);
-
-    // Remove after 5 seconds
     setTimeout(() => {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 600);
@@ -63,167 +257,12 @@ function showToast(message, type = 'info') {
 }
 
 function setupScrollProgress() {
-    const progressBar = document.getElementById('progressBar');
+    const bar = document.getElementById('progressBar');
+    if (!bar) return;
     window.addEventListener('scroll', () => {
-        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const winScroll = document.documentElement.scrollTop;
         const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
         const scrolled = (winScroll / height) * 100;
-        if (progressBar) progressBar.style.width = scrolled + "%";
+        bar.style.width = scrolled + "%";
     });
-}
-
-function setupEventListeners() {
-    // General event listeners can go here if needed
-}
-
-// Counter and Reveal Animations
-function observeElements() {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                if (entry.target.classList.contains('stat')) {
-                    entry.target.querySelectorAll('.counter').forEach(c => runCountersInElement(c));
-                }
-            }
-        });
-    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
-
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-    document.querySelectorAll('.stat').forEach(el => observer.observe(el));
-}
-
-function runCountersInElement(counter) {
-    if (!counter || counter.dataset.started) return;
-    counter.dataset.started = 'true';
-
-    const target = +counter.getAttribute('data-target');
-    const duration = 2000;
-    const frameRate = 1000 / 60;
-    const totalFrames = Math.round(duration / frameRate);
-    let currentFrame = 0;
-
-    const animate = () => {
-        currentFrame++;
-        const progress = currentFrame / totalFrames;
-        const currentCount = Math.round(target * progress);
-
-        if (currentFrame < totalFrames) {
-            counter.innerText = currentCount.toLocaleString();
-            requestAnimationFrame(animate);
-        } else {
-            counter.innerText = target.toLocaleString();
-        }
-    };
-
-    requestAnimationFrame(animate);
-}
-
-// Modal handling (Basic logic) - Mostly moved to base.html inline for better control
-function toggleModal(id) {
-    const modal = document.getElementById(id);
-    if (!modal) return;
-    modal.classList.toggle('active');
-    if (modal.classList.contains('active')) {
-        document.body.style.overflow = 'hidden';
-    } else {
-        document.body.style.overflow = '';
-    }
-}
-
-// User-defined search (Redirects to destinations page if on home)
-function searchDestinations() {
-    const searchInput = document.getElementById('destSearch');
-    if (!searchInput) return;
-
-    const term = searchInput.value.toLowerCase();
-    if (!window.location.pathname.includes('destinations')) {
-        window.location.href = '/destinations/?q=' + encodeURIComponent(term);
-    } else {
-        window.location.href = '/destinations/?q=' + encodeURIComponent(term);
-    }
-}
-
-// Global booking modal: used on Home and Destinations
-var currentBookingBasePrice = 0;
-
-function openBooking(destId) {
-    if (typeof window.USER_LOGGED_IN !== 'undefined' && !window.USER_LOGGED_IN) {
-        if (typeof toggleModal === 'function') toggleModal('login-modal');
-        if (typeof showToast === 'function') showToast('Please login first to book a trip.', 'warning');
-        return;
-    }
-    var dests = typeof destinations !== 'undefined' ? destinations : [];
-    var dest = dests.find(function (d) { return d.id === destId; });
-    if (!dest) return;
-
-    currentBookingBasePrice = typeof dest.price === 'number' ? dest.price : parseFloat(dest.price);
-    var destIdEl = document.getElementById('book-dest-id');
-    var destNameEl = document.getElementById('book-dest');
-    var totalEl = document.getElementById('totalAmount');
-    var dateEl = document.getElementById('travel-date');
-
-    if (destIdEl) destIdEl.value = destId;
-    if (destNameEl) destNameEl.value = dest.name || '';
-    if (totalEl) totalEl.value = currentBookingBasePrice.toLocaleString('en-IN');
-
-    if (dateEl) {
-        var today = new Date().toISOString().split('T')[0];
-        dateEl.setAttribute('min', today);
-    }
-
-    var passengersEl = document.getElementById('modalPassengers');
-    if (passengersEl) passengersEl.value = 1;
-
-    if (typeof toggleModal === 'function') toggleModal('booking-modal');
-}
-
-function updateUI() {
-    // UI updates are now handled by Django templates
-}
-
-// Passenger count -> total amount (for global booking modal)
-document.addEventListener('DOMContentLoaded', function () {
-    var modalPassengers = document.getElementById('modalPassengers');
-    var totalAmount = document.getElementById('totalAmount');
-    if (modalPassengers && totalAmount) {
-        modalPassengers.addEventListener('input', function () {
-            var pax = parseInt(this.value, 10) || 1;
-            var base = typeof currentBookingBasePrice !== 'undefined' ? currentBookingBasePrice : 0;
-            totalAmount.value = (base * pax).toLocaleString('en-IN');
-        });
-    }
-});
-
-document.addEventListener('click', function (e) {
-    const editBtn = e.target.closest('.edit-trip-btn');
-    if (editBtn) {
-        const data = editBtn.dataset;
-        openEditModal(data.id, data.dest, data.date, data.transport, data.stay, data.passengers);
-    }
-});
-
-function openEditModal(id, destName, date, transport, stay, passengers) {
-    const form = document.getElementById('edit-booking-form');
-    if (!form) return;
-
-    form.action = `/bookings/edit/${id}/`;
-
-    const destDisplay = document.getElementById('edit-dest-display');
-    const dateInput = document.getElementById('edit-date');
-    const passengerInput = document.getElementById('edit-passengers');
-    const transportSelect = document.getElementById('edit-transport');
-    const staySelect = document.getElementById('edit-stay');
-
-    if (destDisplay) destDisplay.textContent = `📍 ${destName}`;
-    if (dateInput) {
-        dateInput.value = date;
-        const today = new Date().toISOString().split('T')[0];
-        dateInput.setAttribute('min', today);
-    }
-    if (passengerInput) passengerInput.value = passengers;
-    if (transportSelect) transportSelect.value = transport;
-    if (staySelect) staySelect.value = stay;
-
-    if (typeof toggleModal === 'function') toggleModal('edit-booking-modal');
 }

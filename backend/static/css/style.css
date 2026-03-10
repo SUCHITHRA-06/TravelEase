@@ -153,39 +153,131 @@ nav {
     width: 0%;
 }
 
-/* 4. Hero Sections - Premium entrance */
-header {
-    height: 75vh;
-    background: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.75)),
-        url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1920&q=80');
+/* 4. Hero Sections - Premium Carousel */
+.hero-reveal {
+    height: 85vh;
+    position: relative;
+    overflow: hidden;
+    background: #0f172a;
+    /* Fallback */
+}
+
+.hero-carousel {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.carousel-item {
+    position: absolute;
+    inset: 0;
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out, transform 10s linear;
+    transform: scale(1.1);
+}
+
+.carousel-item.active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom,
+            rgba(15, 23, 42, 0.3) 0%,
+            rgba(15, 23, 42, 0.6) 50%,
+            rgba(15, 23, 42, 0.8) 100%);
+    z-index: 2;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 10;
+    height: 100%;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     color: var(--white);
     text-align: center;
+    padding: 0 10%;
 }
 
 .hero-content h1 {
-    font-size: 4.5rem;
+    font-size: clamp(2.5rem, 8vw, 5rem);
     margin-bottom: 1.5rem;
     letter-spacing: -2px;
     line-height: 1.1;
-    animation: revealUp 1s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    font-weight: 800;
 }
 
-@keyframes revealUp {
-    from {
-        opacity: 0;
-        transform: translateY(40px);
-    }
+.hero-content span {
+    display: block;
+    color: var(--primary-500);
+}
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.hero-subtitle {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    max-width: 800px;
+    margin-bottom: 3rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+}
+
+/* Custom Search Container for Hero */
+.search-container {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 0.75rem;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    width: 100%;
+    max-width: 700px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    transition: all 0.4s var(--ease-out-expo);
+}
+
+.search-container:focus-within {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--primary-500);
+    transform: translateY(-5px);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+}
+
+.search-container input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 1.1rem;
+    padding: 0 1.5rem;
+    outline: none;
+}
+
+.search-container input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.search-container button {
+    background: var(--primary-500);
+    color: white;
+    border: none;
+    padding: 1rem 2.5rem;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.search-container button:hover {
+    background: var(--primary-600);
+    transform: scale(1.02);
 }
 
 /* 5. Cards & Grids - Soft Elegance */
@@ -196,13 +288,35 @@ header {
 }
 
 .card {
-    background: var(--white);
+    background: var(--slate-50);
     border-radius: var(--radius-lg);
     overflow: hidden;
     transition: all 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
     display: flex;
     flex-direction: column;
-    animation: skeleton-pulse 2s infinite ease-in-out;
+    position: relative;
+    border: 1px solid var(--slate-100);
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transform: translateX(-100%);
+    animation: loading-shimmer 2s infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.card.loaded::before {
+    display: none;
+}
+
+@keyframes loading-shimmer {
+    100% {
+        transform: translateX(100%);
+    }
 }
 
 @keyframes skeleton-pulse {
@@ -284,11 +398,81 @@ header {
     text-transform: uppercase;
 }
 
+/* Card Body & Content Styling */
+.card-body {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.card-body .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+.card-body .card-header h3 {
+    font-size: 1.35rem;
+    color: var(--slate-900);
+    margin: 0;
+    font-weight: 700;
+}
+
+.card-body .rating {
+    font-weight: 800;
+    color: #f59e0b;
+    /* Amber/Star Color */
+    font-size: 0.95rem;
+}
+
+.dest-desc {
+    color: var(--slate-600);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex-grow: 1;
+}
+
+.card-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid var(--slate-100);
+}
+
+.price {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--slate-900);
+}
+
+.price::before {
+    content: 'from ';
+    font-size: 0.75rem;
+    color: var(--slate-500);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
 /* 6. Animations & Reveal */
 .reveal {
     opacity: 0;
-    transform: translateY(30px);
-    transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    transform: translateY(20px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    visibility: visible !important;
+    /* Ensure it's never truly 'hidden' from layout */
 }
 
 .reveal.visible {
@@ -296,9 +480,21 @@ header {
     transform: translateY(0);
 }
 
+/* Hard Fallback: Force visibility after 5s even without the .visible class */
+@keyframes final-reveal {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.reveal:not(.visible) {
+    animation: final-reveal 0.5s forwards;
+    animation-delay: 3s;
+}
+
 /* 7. Components & Buttons */
 .btn-main,
-.btn-main-sm,
 .btn-form {
     background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
     color: white;
@@ -312,8 +508,23 @@ header {
     box-shadow: 0 4px 15px rgba(249, 115, 22, 0.2);
 }
 
+.btn-main-sm {
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    color: white;
+    padding: 0.6rem 1.4rem;
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+    font-size: 0.9rem;
+}
+
 .btn-main:hover,
-.btn-form:hover {
+.btn-form:hover,
+.btn-main-sm:hover {
     transform: translateY(-4px) scale(1.02);
     box-shadow: var(--glow-primary), 0 10px 25px rgba(249, 115, 22, 0.4);
 }
@@ -321,6 +532,71 @@ header {
 .btn-main:active,
 .btn-form:active {
     transform: translateY(-1px) scale(0.98);
+}
+
+/* Premium Navbar Buttons */
+.btn-login {
+    background: transparent;
+    color: var(--slate-800);
+    padding: 0.6rem 1.4rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-family: var(--font-main);
+    border: 2px solid var(--primary-500);
+    cursor: pointer;
+    transition: all 0.4s var(--ease-out-expo);
+    text-decoration: none;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-right: 8px;
+}
+
+.btn-login:hover {
+    background: var(--primary-500);
+    color: white;
+    box-shadow: 0 8px 15px rgba(249, 115, 22, 0.3);
+    transform: translateY(-2px);
+}
+
+.btn-register {
+    background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+    color: white;
+    padding: 0.7rem 1.8rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-family: var(--font-main);
+    border: none;
+    cursor: pointer;
+    transition: all 0.4s var(--ease-out-expo);
+    text-decoration: none;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+}
+
+.btn-register:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(249, 115, 22, 0.4);
+    filter: brightness(1.1);
+}
+
+.btn-login.logout {
+    border-color: var(--slate-200);
+    color: var(--slate-600);
+}
+
+.btn-login.logout:hover {
+    background: #ef4444;
+    /* Error Red */
+    border-color: #ef4444;
+    color: white;
+    box-shadow: 0 8px 15px rgba(239, 68, 68, 0.3);
 }
 
 /* 8. Modals & Overlay */
@@ -336,18 +612,55 @@ header {
     border: 1px solid var(--slate-200);
 }
 
-/* 9. Trip Cards - Premium Styling */
+/* Trip Card Styling */
 .trip-card-modern {
     background: var(--white);
     border-radius: var(--radius-lg);
     border: 1px solid var(--slate-100);
-    padding: 2rem;
+    padding: 2.25rem;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
     transition: all 0.4s ease;
 }
 
 .trip-card-modern:hover {
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+}
+
+.trip-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--slate-50);
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+/* About Section Card */
+.about-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 1));
+    border: 1px solid var(--primary-100);
+    box-shadow: var(--shadow-lg);
+    padding: 3.5rem;
+    border-radius: var(--radius-lg);
+    margin-bottom: 4rem;
+}
+
+.about-card h2 span {
+    color: var(--primary-500);
+}
+
+.about-content {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 4rem;
+    align-items: center;
+}
+
+@media (max-width: 992px) {
+    .about-content {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+    }
 }
 
 /* Feedback Form High-End */
@@ -697,6 +1010,228 @@ header {
     background: var(--slate-200);
     color: var(--slate-900);
 }
+
+
+
+/* ===============================
+   MODAL BACKGROUND
+================================= */
+.modal {
+    display: none;
+    /* Hidden by default */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Show modal */
+.modal.active {
+    display: flex;
+}
+
+/* ===============================
+   MODAL CONTENT BOX
+================================= */
+.modal-content {
+    background: #ffffff;
+    padding: 3rem;
+    width: 550px;
+    max-width: 95%;
+    border-radius: 24px;
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.25);
+    position: relative;
+    animation: slideDown 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.modal-content.small {
+    width: 450px;
+}
+
+.modal-content.border-top-orange {
+    border-top: 6px solid var(--primary-500);
+}
+
+/* ===============================
+   CLOSE BUTTON
+================================= */
+.close {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #888;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.close:hover {
+    color: #ff4d4d;
+}
+
+/* ===============================
+   TITLE
+================================= */
+.modal-content h3 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+    font-size: 22px;
+}
+
+/* ===============================
+   FORM STYLING
+================================= */
+.booking-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    width: 100%;
+    align-items: flex-start;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--slate-800);
+    margin-left: 2px;
+}
+
+.booking-form input,
+.booking-form select,
+.booking-form textarea {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-family: var(--font-main);
+    background: var(--slate-50);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+/* Focus effect */
+.booking-form input:focus,
+.booking-form select:focus,
+.booking-form textarea:focus {
+    background: white;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 4px var(--primary-50), inset 0 2px 4px rgba(0, 0, 0, 0.01);
+}
+
+/* Input row (Expiry + CVV side by side) */
+.input-row {
+    display: flex;
+    gap: 1.25rem;
+    width: 100%;
+}
+
+.input-row .form-group {
+    flex: 1;
+}
+
+/* ===============================
+   BUTTON
+================================= */
+.btn-main,
+.btn-form {
+    padding: 1.1rem 2rem;
+    background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    box-shadow: 0 10px 20px rgba(249, 115, 22, 0.15);
+    text-align: center;
+}
+
+.btn-main:hover,
+.btn-form:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px rgba(249, 115, 22, 0.3);
+    filter: brightness(1.05);
+}
+
+.btn-main:active,
+.btn-form:active {
+    transform: scale(0.98);
+}
+
+/* ===============================
+   ERROR MESSAGE
+================================= */
+.error-msg {
+    color: #ff4d4d;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 5px;
+    min-height: 18px;
+}
+
+/* ===============================
+   ANIMATIONS
+================================= */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===============================
+   RESPONSIVE
+================================= */
+@media (max-width: 480px) {
+    .modal-content {
+        padding: 20px;
+    }
+
+    .modal-content h3 {
+        font-size: 18px;
+    }
+
+    .btn-main {
+        font-size: 14px;
+    }
+}
+
+
+
 
 @media (max-width: 640px) {
     .form-grid {
