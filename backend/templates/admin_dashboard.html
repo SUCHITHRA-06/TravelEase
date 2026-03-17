@@ -1,191 +1,1570 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Admin Dashboard | TravelEase{% endblock %}
+{% block title %}Admin Control Center | TravelEase{% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+        --sidebar-width: 260px;
+        --admin-bg: #f8fafc;
+        --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        --accent-peach: #fff5f5;
+        --accent-green: #f0fdf4;
+        --accent-blue: #eff6ff;
+        --accent-yellow: #fffbeb;
+        --primary: #f97316;
+        --text-main: #0f172a;
+        --text-sub: #64748b;
+    }
+
+    body {
+        background-color: var(--admin-bg);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        overflow-x: hidden;
+    }
+
+    /* Top Bar Overrides */
+    nav {
+        background: rgba(255, 255, 255, 0.8) !important;
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid #f1f5f9 !important;
+        box-shadow: none !important;
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        height: 70px;
+        display: flex;
+        align-items: center;
+        padding: 0 1.5rem;
+        justify-content: space-between;
+    }
+
+    .nav-links {
+        display: none !important;
+    }
+
+    .admin-layout {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) 1fr;
+        min-height: calc(100vh - 70px);
+        margin-top: 70px;
+        background: #f8fafc;
+        max-width: 2000px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Sidebar Styles */
+    .admin-sidebar {
+        width: var(--sidebar-width);
+        background: white;
+        border-right: 1px solid #f1f5f9;
+        position: sticky;
+        top: 70px;
+        height: calc(100vh - 70px);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        z-index: 100;
+        overflow-y: auto;
+    }
+
+    .sidebar-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .sidebar-section-label {
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.1rem;
+        padding: 0 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.8rem 1.25rem;
+        border-radius: 12px;
+        color: var(--text-sub);
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin: 0.25rem 1rem;
+    }
+
+    .nav-item i {
+        font-size: 1.1rem;
+        width: 22px;
+        transition: transform 0.2s;
+    }
+
+    .nav-item:hover {
+        color: var(--primary);
+        background: #fff7ed;
+    }
+
+    .nav-item:hover i {
+        transform: translateX(2px);
+    }
+
+    .nav-item.active {
+        background: #fff7ed;
+        color: var(--primary);
+        border-left: 4px solid var(--primary);
+        border-radius: 4px;
+        box-shadow: 0 4px 6px -1px rgba(249, 115, 22, 0.1);
+    }
+
+    .nav-item i {
+        width: 20px;
+        text-align: center;
+    }
+
+    /* Main Content */
+    .admin-main {
+        flex-grow: 1;
+        padding: 1.5rem 2rem;
+        background: #f8fafc;
+        width: 100%;
+        max-width: 1650px;
+        margin: 0 auto;
+        overflow-y: auto;
+    }
+
+    .dashboard-header {
+        margin-bottom: 3rem;
+    }
+
+    .dashboard-header h1 {
+        font-size: 2.75rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.04em;
+    }
+
+    .dashboard-header p {
+        color: var(--text-sub);
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .summary-card {
+        padding: 1.75rem;
+        border-radius: 24px;
+        border: 1px solid transparent;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-card.peach {
+        background: var(--accent-peach);
+        border-color: #fee2e2;
+    }
+
+    .summary-card.green {
+        background: var(--accent-green);
+        border-color: #dcfce7;
+    }
+
+    .summary-card.blue {
+        background: var(--accent-blue);
+        border-color: #dbeafe;
+    }
+
+    .summary-card.yellow {
+        background: var(--accent-yellow);
+        border-color: #fef3c7;
+    }
+
+    .summary-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: white;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.1);
+    }
+
+    .peach .summary-icon {
+        background: linear-gradient(135deg, #f87171, #ef4444);
+    }
+
+    .green .summary-icon {
+        background: linear-gradient(135deg, #4ade80, #22c55e);
+    }
+
+    .blue .summary-icon {
+        background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    }
+
+    .yellow .summary-icon {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    }
+
+    .summary-content .label {
+        font-size: 0.9rem;
+        color: var(--text-sub);
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .summary-content .value {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--text-main);
+        letter-spacing: -0.02em;
+    }
+
+    .summary-trend {
+        font-size: 0.8rem;
+        margin-top: 1.25rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .trend-up {
+        color: #10b981;
+    }
+
+    .trend-down {
+        color: #ef4444;
+    }
+
+    /* Metric Cards */
+    .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .metric-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 24px;
+        border: 1px solid #f1f5f9;
+        box-shadow: var(--card-shadow);
+        transition: all 0.3s;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary);
+    }
+
+    .metric-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    .metric-value {
+        font-size: 2.75rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 1.5rem 0;
+        letter-spacing: -0.04em;
+    }
+
+    .metric-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f8fafc;
+    }
+
+    .metric-view-link {
+        font-size: 0.9rem;
+        color: var(--primary);
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    /* Chart Cards */
+    .chart-card {
+        background: white;
+        border-radius: 28px;
+        padding: 2.5rem;
+        border: 1px solid #f1f5f9;
+        box-shadow: var(--card-shadow);
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 3rem;
+    }
+
+    .chart-title {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    .chart-filter {
+        padding: 0.75rem 1.25rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-sub);
+        outline: none;
+        transition: 0.2s;
+    }
+
+    .chart-filter:focus {
+        border-color: var(--primary);
+        background: white;
+    }
+
+    /* Mock Chart Visualization */
+    .mock-chart {
+        height: 300px;
+        display: flex;
+        align-items: flex-end;
+        gap: 18px;
+        padding-bottom: 2.5rem;
+        position: relative;
+    }
+
+    .chart-y-axis {
+        position: absolute;
+        left: -1.5rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #94a3b8;
+        padding-bottom: 2.5rem;
+        font-weight: 600;
+    }
+
+    .bar-group {
+        flex: 1;
+        height: 100%;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .bar {
+        width: 16px;
+        border-radius: 8px 8px 0 0;
+        transition: height 1.5s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+    }
+
+    .bar.main {
+        background: var(--primary);
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+    }
+
+    .bar.alt {
+        background: #e2e8f0;
+    }
+
+    /* Donut Chart Mock */
+    .donut-mock {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        border: 24px solid #f8fafc;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .donut-segment {
+        position: absolute;
+        top: -24px;
+        left: -24px;
+        right: -24px;
+        bottom: -24px;
+        border-radius: 50%;
+        border: 24px solid transparent;
+        border-top-color: var(--primary);
+        border-right-color: #fb923c;
+        transform: rotate(45deg);
+    }
+
+    .donut-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1;
+    }
+
+    .donut-label {
+        font-size: 0.8rem;
+        color: var(--text-sub);
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-top: 0.25rem;
+    }
+
+    /* Data Table Styles */
+    .admin-card {
+        background: white;
+        padding: 1.75rem;
+        border-radius: 24px;
+        border: 1px solid #f1f5f9;
+        box-shadow: var(--card-shadow);
+    }
+
+    .admin-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 16px;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 0.5rem;
+    }
+
+    .data-table th {
+        text-align: left;
+        padding: 1rem 1.25rem;
+        color: #94a3b8;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+    }
+
+    .data-table td {
+        padding: 1rem 1.25rem;
+        background: white;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        border-top: 1px solid #f8fafc;
+        border-bottom: 1px solid #f8fafc;
+    }
+
+    .data-table tr td:first-child {
+        border-left: 1px solid #f1f5f9;
+        border-radius: 16px 0 0 16px;
+    }
+
+    .data-table tr td:last-child {
+        border-right: 1px solid #f1f5f9;
+        border-radius: 0 16px 16px 0;
+    }
+
+    .data-table tr:hover td {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+    }
+
+    /* Form Styles */
+    .q-form label {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #94a3b8;
+        text-transform: uppercase;
+        margin-bottom: 0.75rem;
+        display: block;
+        letter-spacing: 0.05em;
+    }
+
+    .q-form input,
+    .q-form select,
+    .q-form textarea {
+        background: #f8fafc;
+        border: 2px solid #f1f5f9;
+        padding: 1.25rem;
+        border-radius: 16px;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-main);
+        transition: 0.3s;
+    }
+
+    .q-form input:focus {
+        border-color: var(--primary);
+        background: white;
+        box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.08);
+        outline: none;
+    }
+
+    .btn-admin {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 1.25rem;
+        border-radius: 18px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 10px 15px -3px rgba(249, 115, 22, 0.3);
+    }
+
+    .btn-admin:hover {
+        transform: translateY(-2px) scale(1.02);
+        background: #ea580c;
+        box-shadow: 0 20px 25px -5px rgba(249, 115, 22, 0.4);
+    }
+
+    .badge {
+        padding: 0.5rem 1rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        display: inline-block;
+    }
+
+    .badge-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .badge-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-info {
+        background: #eff6ff;
+        color: #1e40af;
+    }
+
+    .badge-warning {
+        background: #fffbeb;
+        color: #92400e;
+    }
+
+    .text-success { color: #166534 !important; }
+    .text-danger { color: #991b1b !important; }
+
+    .action-btn {
+        padding: 0.5rem;
+        border-radius: 8px;
+        color: var(--text-sub);
+        transition: 0.2s;
+        cursor: pointer;
+        border: none;
+        background: none;
+    }
+
+    .action-btn:hover {
+        color: var(--primary);
+        background: #f8fafc;
+    }
+
+    .action-btn.delete:hover {
+        color: #ef4444;
+        background: #fef2f2;
+    }
+
+    @media (max-width: 1440px) {
+        .admin-main {
+            padding: 1.5rem;
+        }
+        .content-grid-wrap {
+            grid-template-columns: 2fr 1fr !important;
+            gap: 1.25rem;
+        }
+    }
+
+    @media (max-width: 1280px) {
+        .content-grid-wrap {
+            grid-template-columns: 3fr 2fr !important;
+        }
+    }
+
+    @media (max-width: 1024px) {
+        :root {
+            --sidebar-width: 240px;
+        }
+
+        .content-grid-wrap {
+            grid-template-columns: 1fr !important;
+            gap: 1.5rem;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .admin-layout {
+            grid-template-columns: 1fr;
+        }
+        
+        .admin-sidebar {
+            position: fixed;
+            left: -100%;
+            transition: 0.4s ease;
+        }
+    }
+
+    @media (max-width: 768px) {
+        nav {
+            padding: 0 1rem;
+        }
+
+        .admin-layout {
+            grid-template-columns: 1fr;
+            margin-top: 70px;
+        }
+
+        .admin-sidebar {
+            display: none;
+        }
+
+        .admin-main {
+            padding: 1.5rem;
+        }
+    }
+
+    /* Modal Styles */
+    .admin-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(4px);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal-container {
+        background: white;
+        width: 100%;
+        max-width: 600px;
+        border-radius: 28px;
+        padding: 2.5rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        position: relative;
+        animation: modalScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modalScale {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-close {
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        font-size: 1.5rem;
+        color: var(--text-sub);
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .modal-close:hover {
+        color: var(--primary);
+    }
+</style>
+
+{% endblock %}
+
+{% block footer %}{% endblock %}
 
 {% block content %}
-<header class="page-header"
-    style="height: 25vh; background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.9)), url('https://images.unsplash.com/photo-1454165833767-027ffea9e7a7?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
-    <div class="hero-content">
-        <h1>Admin Control <span>Center</span></h1>
-        <p>Total overview of the TravelEase ecosystem</p>
-    </div>
-</header>
-
-<section class="container" style="margin-top: 2rem;">
-    <div class="about-stats"
-        style="margin-bottom: 3.5rem; display: flex; justify-content: space-around; background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--glass-border); padding: 2.5rem; border-radius: var(--radius-lg); box-shadow: var(--glass-shadow);">
-        <div class="stat"><span class="counter" data-target="{{ users_count }}">{{ users_count }}</span>Total Users
+<div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+        <div style="padding: 2rem 1.5rem 1rem;">
+            <div style="font-size: 0.75rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem;">Core Management</div>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="#overview" class="nav-item active" onclick="showSection('overview')"><i class="fas fa-th-large"></i> Overview</a>
+                <a href="#headers" class="nav-item" onclick="showSection('headers')"><i class="fas fa-image"></i> Headers</a>
+                <a href="#destinations" class="nav-item" onclick="showSection('destinations')"><i class="fas fa-map-marked-alt"></i> Destinations</a>
+                <a href="#bookings" class="nav-item" onclick="showSection('bookings')"><i class="fas fa-calendar-check"></i> Bookings</a>
+                <a href="#transport" class="nav-item" onclick="showSection('transport')"><i class="fas fa-bus"></i> Transport</a>
+                <a href="#stay" class="nav-item" onclick="showSection('stay')"><i class="fas fa-bed"></i> Accommodation</a>
+                <a href="#feedback" class="nav-item" onclick="showSection('feedback')"><i class="fas fa-comments"></i> Feedback</a>
+                <a href="#users" class="nav-item" onclick="showSection('users')"><i class="fas fa-users"></i> Users</a>
+            </div>
         </div>
-        <div class="stat"><span class="counter" data-target="{{ bookings_count }}">{{ bookings_count }}</span>Active
-            Bookings</div>
-        <div class="stat"><span class="counter" data-target="{{ destinations_count }}">{{ destinations_count
-                }}</span>Global Destinations</div>
-    </div>
 
-    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
-        <!-- Destinations Management -->
-        <div class="about-card"
-            style="padding: 2rem; background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border);">
-            <h3 style="margin-bottom: 1.5rem;">📍 Destinations ({{ destinations_count }})</h3>
-            <div
-                style="max-height: 400px; overflow-y: auto; overflow-x: hidden; border-radius: var(--radius-md); background: rgba(255,255,255,0.4);">
-                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <div style="padding: 2rem 1.5rem; border-top: 1px solid #f8fafc; margin-top: 1rem;">
+            <div style="font-size: 0.75rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem;">Environment</div>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="{% url 'home' %}" class="nav-item"><i class="fas fa-external-link-alt"></i> Live Site</a>
+                <a href="/admin/" target="_blank" class="nav-item"><i class="fas fa-shield-halved"></i> DB Admin</a>
+                <a href="{% url 'logout' %}" style="color: #ef4444;" class="nav-item"><i class="fas fa-power-off"></i> Sign Out</a>
+            </div>
+        </div>
+
+        <div style="margin-top: auto; padding: 1.5rem;">
+            <div style="background: #f8fafc; padding: 1.25rem; border-radius: 16px; border: 1px solid #f1f5f9;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 10px #22c55e;"></span>
+                    <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-main);">Cloud Online</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <div id="overview-section">
+            <header class="dashboard-header">
+                <h1>Business Dashboard</h1>
+                <p>Welcome back, Admin. Monitor and manage your travel empire.</p>
+            </header>
+
+            <!-- Summary Statistics -->
+            <section class="summary-grid">
+                <div class="summary-card peach">
+                    <div class="summary-icon"><i class="fas fa-shopping-bag"></i></div>
+                    <div class="summary-content">
+                        <div class="label">Total Revenue</div>
+                        <div class="value">₹{{ total_revenue|floatformat:0 }}</div>
+                    </div>
+                    <div class="summary-trend trend-up">
+                        <i class="fas fa-arrow-up"></i> +5.2% vs last month
+                    </div>
+                </div>
+                <div class="summary-card green">
+                    <div class="summary-icon"><i class="fas fa-calendar-check"></i></div>
+                    <div class="summary-content">
+                        <div class="label">Total Bookings</div>
+                        <div class="value">{{ bookings_count }}</div>
+                    </div>
+                    <div class="summary-trend trend-up">
+                        <i class="fas fa-arrow-up"></i> +12.5% vs last month
+                    </div>
+                </div>
+                <div class="summary-card blue">
+                    <div class="summary-icon"><i class="fas fa-user-group"></i></div>
+                    <div class="summary-content">
+                        <div class="label">Registered Users</div>
+                        <div class="value">{{ users_count }}</div>
+                    </div>
+                    <div class="summary-trend trend-up">
+                        <i class="fas fa-arrow-up"></i> +8.4% vs last month
+                    </div>
+                </div>
+                <div class="summary-card yellow">
+                    <div class="summary-icon"><i class="fas fa-rocket"></i></div>
+                    <div class="summary-content">
+                        <div class="label">Growth Score</div>
+                        <div class="value">{{ growth }}%</div>
+                    </div>
+                    <div class="summary-trend trend-up">
+                        <i class="fas fa-bolt"></i> +2.1% since yesterday
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Navigation Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+                <div onclick="showSection('destinations')" style="background: white; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9; cursor: pointer; transition: 0.3s; text-align: center;" onmouseover="this.style.borderColor='var(--primary)';" onmouseout="this.style.borderColor='#f1f5f9';">
+                    <i class="fas fa-map-marked-alt" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <div style="font-weight: 800; color: var(--text-main);">Destinations</div>
+                </div>
+                <div onclick="showSection('bookings')" style="background: white; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9; cursor: pointer; transition: 0.3s; text-align: center;" onmouseover="this.style.borderColor='var(--primary)';" onmouseout="this.style.borderColor='#f1f5f9';">
+                    <i class="fas fa-calendar-check" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <div style="font-weight: 800; color: var(--text-main);">Bookings</div>
+                </div>
+                <div onclick="showSection('transport')" style="background: white; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9; cursor: pointer; transition: 0.3s; text-align: center;" onmouseover="this.style.borderColor='var(--primary)';" onmouseout="this.style.borderColor='#f1f5f9';">
+                    <i class="fas fa-bus" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <div style="font-weight: 800; color: var(--text-main);">Transport</div>
+                </div>
+                <div onclick="showSection('stay')" style="background: white; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9; cursor: pointer; transition: 0.3s; text-align: center;" onmouseover="this.style.borderColor='var(--primary)';" onmouseout="this.style.borderColor='#f1f5f9';">
+                    <i class="fas fa-bed" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <div style="font-weight: 800; color: var(--text-main);">Stays</div>
+                </div>
+                <div onclick="showSection('users')" style="background: white; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9; cursor: pointer; transition: 0.3s; text-align: center;" onmouseover="this.style.borderColor='var(--primary)';" onmouseout="this.style.borderColor='#f1f5f9';">
+                    <i class="fas fa-users" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <div style="font-weight: 800; color: var(--text-main);">Users</div>
+                </div>
+            </div>
+
+            <!-- Dynamic Performance Charts -->
+            <div class="content-grid-wrap"
+                style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2.5rem;">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Sales Analytics</div>
+                        <select class="chart-filter">
+                            <option>Current Year</option>
+                            <option>Previous Year</option>
+                        </select>
+                    </div>
+                    <div class="mock-chart">
+                        <div class="chart-y-axis"><span>120k</span><span>80k</span><span>40k</span><span>0</span></div>
+                        <div class="bar-group">
+                            <div class="bar main" style="height: 45%;"></div>
+                            <div class="bar alt" style="height: 25%;"></div>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar main" style="height: 65%;"></div>
+                            <div class="bar alt" style="height: 35%;"></div>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar main" style="height: 85%;"></div>
+                            <div class="bar alt" style="height: 50%;"></div>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar main" style="height: 40%;"></div>
+                            <div class="bar alt" style="height: 20%;"></div>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar main" style="height: 95%;"></div>
+                            <div class="bar alt" style="height: 60%;"></div>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar main" style="height: 75%;"></div>
+                            <div class="bar alt" style="height: 45%;"></div>
+                        </div>
+                        <div class="bar-group">
+                            <div class="bar main" style="height: 100%;"></div>
+                            <div class="bar alt" style="height: 70%;"></div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 2rem; margin-top: 1rem; padding-left: 2rem;">
+                        <div
+                            style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 700; color: var(--text-sub);">
+                            <span
+                                style="width: 12px; height: 12px; border-radius: 4px; background: var(--primary);"></span>
+                            Actual Sales
+                        </div>
+                        <div
+                            style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 700; color: var(--text-sub);">
+                            <span style="width: 12px; height: 12px; border-radius: 4px; background: #e2e8f0;"></span>
+                            Forecasted
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Customer Reach</div>
+                        <i class="fas fa-ellipsis-h" style="color: #cbd5e1; cursor: pointer;"></i>
+                    </div>
+                    <p style="font-size: 1rem; color: var(--text-sub); font-weight: 700; margin-bottom: 2.5rem;">
+                        Engagement
+                        Metrics</p>
+                    <div class="donut-mock">
+                        <div class="donut-segment"></div>
+                        <div class="donut-center">
+                            <div class="donut-value">85%</div>
+                            <div class="donut-label">Success</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 3.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div style="background: #f8fafc; padding: 1.25rem; border-radius: 20px; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-main);">5.5K</div>
+                            <div
+                                style="font-size: 0.75rem; color: #94a3b8; font-weight: 800; text-transform: uppercase;">
+                                New Leads</div>
+                        </div>
+                        <div style="background: #f8fafc; padding: 1.25rem; border-radius: 20px; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--text-main);">3.2K</div>
+                            <div
+                                style="font-size: 0.75rem; color: #94a3b8; font-weight: 800; text-transform: uppercase;">
+                                Reliable</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Management Section -->
+            <div class="content-grid-wrap" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 3rem;">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);">Current Destinations</h3>
+                        <button onclick="showSection('destinations')" style="border: none; background: #eff6ff; color: #1e40af; padding: 0.6rem 1.25rem; border-radius: 12px; font-weight: 800; font-size: 0.85rem; cursor: pointer;">Manage All</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>Title</th>
+                                    <th>Financials</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dest in destinations|slice:":5" %}
+                                <tr>
+                                    <td><img src="{{ dest.image_url }}" style="width: 45px; height: 30px; object-fit: cover; border-radius: 6px;"></td>
+                                    <td>
+                                        <div style="font-weight: 700; color: var(--text-main);">{{ dest.name }}</div>
+                                        <div style="font-size: 0.7rem; color: var(--text-sub);">#{{ dest.id }}</div>
+                                    </td>
+                                    <td style="font-weight: 800; color: var(--primary);">₹{{ dest.price }}</td>
+                                    <td><span class="badge badge-info">{{ dest.category }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">Inventory Guard</h3>
+                    <p style="color: var(--text-sub); font-size: 0.85rem; margin-bottom: 2rem;">Overview of system availability and logistics.</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="padding: 1.25rem; background: #f0f9ff; border-radius: 20px; border: 1px solid #e0f2fe;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                                <span style="font-size: 0.85rem; font-weight: 800; color: #0369a1;">Transport Fleet</span>
+                                <span style="font-weight: 800; color: #0c4a6e;">{{ transport_count|default:"--" }} Unit</span>
+                            </div>
+                            <div style="height: 6px; background: #e0f2fe; border-radius: 3px; overflow: hidden;">
+                                <div style="width: 75%; height: 100%; background: #0ea5e9;"></div>
+                            </div>
+                        </div>
+                        
+                        <div style="padding: 1.25rem; background: #fdf2f8; border-radius: 20px; border: 1px solid #fce7f3;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                                <span style="font-size: 0.85rem; font-weight: 800; color: #be185d;">Active Stays</span>
+                                <span style="font-weight: 800; color: #831843;">{{ stays_count|default:"--" }} Prop</span>
+                            </div>
+                            <div style="height: 6px; background: #fce7f3; border-radius: 3px; overflow: hidden;">
+                                <div style="width: 45%; height: 100%; background: #db2777;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showSection('destinations')" class="btn-admin" style="width: 100%; margin-top: 2rem; font-size: 0.9rem; padding: 1rem;">Go to Inventory</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="destinations-section" style="display: none;">
+            <header class="dashboard-header">
+                <h1>Destination Management</h1>
+                <p>Manage your inventory of global travel spots.</p>
+            </header>
+
+            <div class="content-grid-wrap" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);">All Destinations</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>Identity</th>
+                                    <th>Financials</th>
+                                    <th>Category</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dest in destinations %}
+                                <tr>
+                                    <td><img src="{{ dest.image_url }}" style="width: 60px; height: 40px; object-fit: cover; border-radius: 8px;"></td>
+                                    <td>
+                                        <div style="font-weight: 700; color: var(--text-main);">{{ dest.name }}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-sub);">ID: #DEST-{{ dest.id }}</div>
+                                    </td>
+                                    <td>
+                                        <div style="font-weight: 600; color: var(--primary);">₹{{ dest.price }}</div>
+                                        <div style="font-size: 0.75rem; color: #f59e0b;">⭐ {{ dest.rating }}</div>
+                                    </td>
+                                    <td><span class="badge badge-info">{{ dest.category }}</span></td>
+                                    <td>
+                                        <button class="action-btn" onclick="openEditDestination('{{ dest.id }}', '{{ dest.name|escapejs }}', '{{ dest.price }}', '{{ dest.category|escapejs }}', '{{ dest.rating }}', '{{ dest.description|escapejs }}', '{{ dest.location|escapejs }}')">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <a href="{% url 'delete_destination' dest.id %}" class="action-btn delete" onclick="return confirm('Delete this destination?')"><i class="fas fa-trash"></i></a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">New Destination</h3>
+                    <form action="{% url 'add_destination' %}" method="post" class="q-form" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                        {% csrf_token %}
+                        <div><label>Name</label><input type="text" name="name" required></div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div><label>Price</label><input type="number" name="price" required></div>
+                            <div><label>Rating</label><input type="number" step="0.1" name="rating" required></div>
+                        </div>
+                        <div><label>Category</label><input type="text" name="category" required></div>
+                        <div><label>Location</label><input type="text" name="location" required></div>
+                        <div><label>Description</label><textarea name="description" required style="width:100%; min-height:80px;"></textarea></div>
+                        <div><label>Image Asset</label><input type="file" name="image" accept="image/*" required style="width:100%;"></div>
+                        <button type="submit" class="btn-admin">Save Destination</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="bookings-section" style="display: none;">
+            <header class="dashboard-header">
+                <h1>Bookings Journal</h1>
+                <p>Complete history of all user transactions and trip plans.</p>
+            </header>
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);">Master Booking List</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>User</th>
+                                <th>Details</th>
+                                <th>Trip Date</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td style="font-weight: 800; color: var(--text-main);">#TRP-{{ booking.id }}</td>
+                                <td style="font-weight: 600; color: var(--text-sub);">{{ booking.user.email }}</td>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--text-main);">
+                                        {% if booking.destination %}{{ booking.destination.name }}{% elif booking.transport %}{{ booking.transport.name }}{% elif booking.stay %}{{ booking.stay.name }}{% else %}General Booking{% endif %}
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: var(--text-sub);">{{ booking.passengers }} Pax</div>
+                                </td>
+                                <td style="font-weight: 600;">{{ booking.date|date:"M d, Y" }}</td>
+                                <td style="font-weight: 700;">
+                                    <div style="background: var(--primary-50); padding: 0.75rem; border-radius: 12px; border: 1px solid var(--primary-100);">
+                                        <div style="font-size: 0.95rem; color: var(--text-main); margin-bottom: 0.25rem;">Total: ₹{{ booking.total_price }}</div>
+                                        <div style="font-size: 0.75rem; display: flex; justify-content: space-between; gap: 1rem;">
+                                            <span style="color: #059669;">Paid: ₹{{ booking.paid_amount }}</span>
+                                            {% if not booking.is_fully_paid %}
+                                            <span style="color: #e11d48;">Pending: ₹{{ booking.pending_amount }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start;">
+                                        <span class="badge {% if booking.status == 'Booked' %}badge-success{% elif booking.status == 'Cancelled' %}badge-danger{% else %}badge-info{% endif %}">
+                                            {{ booking.status }}
+                                        </span>
+                                        {% if booking.is_fully_paid %}
+                                        <span style="font-size: 0.65rem; color: #059669; font-weight: 900; background: #ecfdf5; border: 1px solid #10b981; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.05em; display: inline-flex; align-items: center; gap: 3px;"><i class="fas fa-check-double"></i> FULL PAID</span>
+                                        {% else %}
+                                        <span style="font-size: 0.65rem; color: #e11d48; font-weight: 900; background: #fff1f2; border: 1px solid #f43f5e; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.05em; display: inline-flex; align-items: center; gap: 3px;"><i class="fas fa-clock"></i> PARTIAL</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                        {% if not booking.is_fully_paid and booking.status == 'Booked' %}
+                                        <a href="{% url 'collect_cash' booking.id %}" class="action-btn" title="Collect Cash" style="background: #f59e0b; color: white;" onclick="return confirm('Confirm cash collection for ₹{{ booking.pending_amount }}?')">
+                                            <i class="fas fa-money-bill-wave"></i>
+                                        </a>
+                                        {% endif %}
+                                        <form action="{% url 'cancel_booking' booking.id %}" method="POST" style="display: inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="action-btn delete" onclick="return confirm('Cancel this booking?')">
+                                                <i class="fas fa-times-circle"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" style="padding: 4rem; text-align: center; color: #94a3b8; font-weight: 600;">No bookings recorded yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="transport-section" style="display: none;">
+            <header class="dashboard-header">
+                <h1>Transport Fleet</h1>
+                <p>Manage travel vehicles and seating capacity.</p>
+            </header>
+            <div class="content-grid-wrap" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                <div class="admin-card">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fleet ID</th>
+                                <th>Identity</th>
+                                <th>Logistics</th>
+                                <th>Inventory</th>
+                                <th>Fare</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in transports %}
+                            <tr>
+                                <td style="font-weight: 800; color: var(--text-main);">#FLT-{{ t.id }}</td>
+                                <td>
+                                    <div style="font-weight: 700;">{{ t.name }}</div>
+                                    <span class="badge badge-info" style="font-size: 0.6rem; padding: 0.2rem 0.5rem;">{{ t.type }}</span>
+                                </td>
+                                <td>
+                                    <div style="font-size: 0.85rem; font-weight: 600;">{{ t.location }}</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-sub);">Route: {{ t.route|truncatechars:30 }}</div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700;" class="{% if t.available_seats > 5 %}text-success{% else %}text-danger{% endif %}">
+                                        {{ t.available_seats }} Seats
+                                    </div>
+                                </td>
+                                <td style="font-weight: 700; color: var(--primary);">₹{{ t.price }}</td>
+                                <td>
+                                    <button class="action-btn" onclick="openEditTransport('{{ t.id }}', '{{ t.name|escapejs }}', '{{ t.type|escapejs }}', '{{ t.price }}', '{{ t.available_seats }}', '{{ t.location|escapejs }}', '{{ t.route|escapejs }}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <a href="{% url 'delete_transport' t.id %}" class="action-btn delete" onclick="return confirm('Remove this vehicle?')"><i class="fas fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" style="padding: 3rem; text-align: center; color: var(--text-sub);">No fleet assets managed.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                </div>
+                <div class="admin-card">
+                    <h3 style="margin-bottom: 1.5rem;">Add Transport</h3>
+                    <form action="{% url 'add_transport' %}" method="post" class="q-form" style="display: flex; flex-direction: column; gap: 1rem;">
+                        {% csrf_token %}
+                        <div><label>Provider Name</label><input type="text" name="name" required></div>
+                        <div><label>Vehicle Type</label><input type="text" name="type" required></div>
+                        <div><label>Location</label><input type="text" name="location" required></div>
+                        <div><label>Multiple Routes (comma separated)</label><input type="text" name="route" placeholder="e.g. Route A, Route B" required></div>
+                        <div><label>Fare</label><input type="number" name="price" required></div>
+                        <div><label>Available Seats</label><input type="number" name="available_seats" required></div>
+                        <button type="submit" class="btn-admin">Add Vehicle</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="stay-section" style="display: none;">
+            <header class="dashboard-header">
+                <h1>Accommodation Management</h1>
+                <p>Manage hotels, resorts and stay options.</p>
+            </header>
+            <div class="content-grid-wrap" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                <div class="admin-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Stay ID</th>
+                                <th>Property</th>
+                                <th>Location</th>
+                                <th>Inventory</th>
+                                <th>Financials</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in stays %}
+                            <tr>
+                                <td style="font-weight: 800; color: var(--text-main);">#STY-{{ s.id }}</td>
+                                <td>
+                                    <div style="font-weight: 700;">{{ s.name }}</div>
+                                    <span class="badge badge-warning" style="font-size: 0.6rem; padding: 0.2rem 0.5rem;">{{ s.type }}</span>
+                                </td>
+                                <td style="font-size: 0.85rem; font-weight: 600;">{{ s.location }}</td>
+                                <td>
+                                    <div style="font-weight: 700;" class="{% if s.available_rooms > 3 %}text-success{% else %}text-danger{% endif %}">
+                                        {{ s.available_rooms }} Rooms
+                                    </div>
+                                </td>
+                                <td style="font-weight: 700; color: var(--primary);">₹{{ s.price_per_night }}</td>
+                                <td>
+                                    <button class="action-btn" onclick="openEditStay('{{ s.id }}', '{{ s.name|escapejs }}', '{{ s.type|escapejs }}', '{{ s.price_per_night }}', '{{ s.available_rooms }}', '{{ s.location|escapejs }}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <a href="{% url 'delete_stay' s.id %}" class="action-btn delete" onclick="return confirm('Remove this property?')"><i class="fas fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" style="padding: 3rem; text-align: center; color: var(--text-sub);">No accommodation assets managed.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                </div>
+                <div class="admin-card">
+                    <h3 style="margin-bottom: 1.5rem;">Add Stay</h3>
+                    <form action="{% url 'add_stay' %}" method="post" class="q-form" style="display: flex; flex-direction: column; gap: 1rem;">
+                        {% csrf_token %}
+                        <div><label>Hotel Name</label><input type="text" name="name" required></div>
+                        <div><label>Type</label><input type="text" name="type" required></div>
+                        <div><label>Location</label><input type="text" name="location" required></div>
+                        <div><label>Price per Night</label><input type="number" name="price_per_night" required></div>
+                        <div><label>Available Rooms</label><input type="number" name="available_rooms" required></div>
+                        <button type="submit" class="btn-admin">Add Accommodation</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="feedback-section" style="display: none;">
+            <header class="dashboard-header">
+                <h1>Customer Feedback</h1>
+                <p>Read what your customers are saying about TravelEase.</p>
+            </header>
+            <div class="admin-card">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>User</th><th>Message</th><th>Date</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for f in feedbacks %}
+                            <tr>
+                                <td style="font-weight: 700;">{{ f.user.email }}</td>
+                                <td>{{ f.message }}</td>
+                                <td style="font-size: 0.8rem; color: var(--text-sub);">{{ f.created_at|date:"M d, Y" }}</td>
+                                <td><a href="{% url 'delete_feedback' f.id %}" class="action-btn delete"><i class="fas fa-trash"></i></a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="users-section" style="display: none;">
+            <header class="dashboard-header">
+                <h1>Registered Users</h1>
+                <p>Manage your user base and community.</p>
+            </header>
+            <div class="admin-card">
+                <div class="table-responsive">
+                    <table class="data-table">
                     <thead>
-                        <tr style="border-bottom: 1px solid var(--slate-200); background: var(--slate-50);">
-                            <th
-                                style="padding: 1rem; font-size: 0.8rem; text-transform: uppercase; color: var(--slate-600);">
-                                Name</th>
-                            <th
-                                style="padding: 1rem; font-size: 0.8rem; text-transform: uppercase; color: var(--slate-600);">
-                                Price</th>
-                            <th
-                                style="padding: 1rem; font-size: 0.8rem; text-transform: uppercase; color: var(--slate-600);">
-                                Action</th>
-                        </tr>
+                        <tr><th>Email</th><th>Role</th><th>Joined On</th><th>Action</th></tr>
                     </thead>
                     <tbody>
-                        {% for dest in destinations %}
-                        <tr style="border-bottom: 1px solid rgba(0,0,0,0.05); transition: background 0.3s ease;">
-                            <td style="padding: 1rem; font-weight: 600;">{{ dest.name }}</td>
-                            <td style="padding: 1rem; color: var(--primary-600); font-weight: 700;">₹{{ dest.price }}
+                        {% for u in all_users %}
+                        <tr>
+                            <td style="font-weight: 700; color: var(--text-main);">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div style="width: 32px; height: 32px; background: var(--primary-50); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800;">
+                                        {{ u.email|slice:":1"|upper }}
+                                    </div>
+                                    {{ u.email }}
+                                </div>
                             </td>
-                            <td style="padding: 1rem;">
-                                <a href="/admin/destinations/destination/{{ dest.id }}/change/" target="_blank"
-                                    class="btn-main-sm" style="padding: 0.4rem 1rem; font-size: 0.75rem;">Edit</a>
+                            <td>
+                                <a href="{% url 'toggle_staff_status' u.id %}" style="text-decoration:none;">
+                                    <span class="badge {% if u.is_staff %}badge-warning{% else %}badge-info{% endif %}">
+                                        <i class="fas {% if u.is_staff %}fa-user-shield{% else %}fa-user{% endif %}" style="margin-right: 0.4rem;"></i>
+                                        {% if u.is_staff %}Administrator{% else %}Regular Member{% endif %}
+                                    </span>
+                                </a>
+                            </td>
+                            <td style="font-size: 0.85rem; color: var(--text-sub); font-weight: 600;">
+                                <i class="far fa-calendar-alt" style="margin-right: 0.4rem;"></i>
+                                {{ u.date_joined|date:"M d, Y" }}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <button class="action-btn" onclick="openEditUser('{{ u.id }}', '{{ u.email|escapejs }}')" title="Edit User">
+                                        <i class="fas fa-user-edit"></i>
+                                    </button>
+                                    {% if not u.is_staff %}
+                                    <a href="{% url 'delete_user' u.id %}" class="action-btn delete" onclick="return confirm('Permanently delete this user?')" title="Remove User">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
                             </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-            <div style="margin-top: 2rem; border-top: 1px solid var(--slate-200); padding-top: 1.5rem;">
-                <h4 style="margin-bottom: 1rem; font-size: 1.1rem;">✨ Quick Add Destination</h4>
-                <form action="{% url 'add_destination' %}" method="post" class="booking-form"
-                    style="display: grid; gap: 1rem;">
-                    {% csrf_token %}
-                    <input type="text" name="name" placeholder="Destination Name" required>
-                    <div style="display: flex; gap: 1rem;">
-                        <input type="number" name="price" placeholder="Price (₹)" required style="flex: 1;">
-                        <input type="text" name="category" placeholder="Category" required style="flex: 1;">
-                    </div>
-                    <div style="display: flex; gap: 1rem;">
-                        <input type="number" step="0.1" name="rating" placeholder="Rating (0-5)" required
-                            style="flex: 1;">
-                        <input type="url" name="image" placeholder="Image URL" required style="flex: 2;">
-                    </div>
-                    <textarea name="description" placeholder="Short description for travelers..." required
-                        rows="3"></textarea>
-                    <button type="submit" class="btn-form">Publish Destination</button>
-                </form>
             </div>
         </div>
 
-        {% comment %} Previous Recent Bookings and User Feedback cards remain as they are {% endcomment %}
+        <div id="headers-section" style="display: none;">
+            <header class="dashboard-header">
+                <h1>Home Page Header Management</h1>
+                <p>Manage the visual identity of your home page hero section.</p>
+            </header>
 
-        <!-- Recent Bookings -->
-        <div class="about-card"
-            style="padding: 2rem; background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border);">
-            <h3 style="margin-bottom: 1.5rem;">🕒 Recent Bookings</h3>
-            <div style="max-height: 400px; overflow-y: auto; margin-top: 1rem; padding-right: 0.5rem;">
-                <ul style="list-style: none; display: grid; gap: 1rem;">
-                    {% for booking in bookings %}
-                    <li class="booking-item status-{{ booking.status|lower }}"
-                        style="padding: 1.25rem; background: rgba(255,255,255,0.4); border-radius: var(--radius-md); border: 1px solid rgba(0,0,0,0.05); transition: transform 0.3s ease;">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <strong style="font-size: 1rem; color: var(--slate-900);">📍 {{ booking.destination.name
-                                }}</strong>
-                            <span style="font-size: 0.75rem; font-weight: 700; color: var(--slate-600);">#{{ booking.id
-                                }}</span>
-                        </div>
-                        <div
-                            style="margin-top: 0.5rem; display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--slate-600);">
-                            <span>👤 {{ booking.user.email }}</span>
-                            <span>📅 {{ booking.created_at|date:"M d, H:i" }}</span>
-                        </div>
-                        <div
-                            style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
-                            <span
-                                class="trip-status {% if booking.status == 'Booked' %}status-upcoming{% elif booking.status == 'Cancelled' %}status-cancelled{% else %}status-completed{% endif %}"
-                                style="font-size: 0.7rem;">{{ booking.status }}</span>
-                            {% if booking.status == 'Booked' %}
-                            <form action="{% url 'cancel_booking' booking.id %}" method="post" style="display:inline;">
-                                {% csrf_token %}
-                                <button type="submit"
-                                    style="background: none; border: none; color: #ef4444; font-size: 0.75rem; font-weight: 700; cursor: pointer; text-decoration: underline;">Cancel
-                                    Action</button>
-                            </form>
-                            {% endif %}
-                        </div>
-                    </li>
-                    {% endfor %}
-                </ul>
-            </div>
-        </div>
-
-        <!-- User Feedback -->
-        <div class="about-card"
-            style="padding: 2rem; background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border);">
-            <h3 style="margin-bottom: 1.5rem;">💌 User Feedback</h3>
-            <div style="max-height: 400px; overflow-y: auto; margin-top: 1rem; padding-right: 0.5rem;">
-                {% for fb in feedbacks %}
-                <div
-                    style="margin-bottom: 1rem; padding: 1.25rem; background: rgba(255,255,255,0.4); border-radius: var(--radius-md); border: 1px solid rgba(0,0,0,0.05);">
-                    <p style="font-style: italic; color: var(--slate-900); font-size: 1rem; line-height: 1.5;">"{{
-                        fb.message }}"</p>
-                    <div
-                        style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 600; color: var(--slate-600);">
-                        <span style="color: var(--primary-600);">👤 {{ fb.user.email }}</span>
-                        <span>🗓️ {{ fb.created_at|timesince }} ago</span>
+            <div class="content-grid-wrap" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);">Header List</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Heading</th>
+                                    <th>Subheading</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for header in headers %}
+                                <tr>
+                                    <td><img src="{{ header.image_url }}"
+                                            style="width: 100px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                    </td>
+                                    <td style="font-weight: 700; color: var(--text-main);">{{ header.heading }}</td>
+                                    <td style="color: var(--text-sub); font-size: 0.85rem;">{{
+                                        header.subheading|truncatechars:50 }}</td>
+                                    <td>
+                                        <a href="{% url 'toggle_header_status' header.id %}" style="text-decoration:none;">
+                                            <span class="badge {% if header.is_active %}badge-success{% else %}badge-info{% endif %}">
+                                                {% if header.is_active %}Active{% else %}Inactive{% endif %}
+                                            </span>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <button class="action-btn" onclick="openEditHeader('{{ header.id }}', '{{ header.heading|escapejs }}', '{{ header.subheading|escapejs }}')">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <a href="{% url 'delete_header' header.id %}" class="action-btn delete"><i class="fas fa-trash"></i></a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5"
+                                        style="padding: 4rem; text-align: center; color: #94a3b8; font-weight: 600;">No
+                                        headers found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-                {% empty %}
-                <div style="text-align: center; padding: 2rem; color: var(--slate-400);">
-                    <p>No feedback received yet.</p>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
 
-        <!-- Transport & Stay Management -->
-        <div class="about-card"
-            style="padding: 2rem; background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border);">
-            <h3 style="margin-bottom: 1.5rem;">⚙️ Resource Management</h3>
-            <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 2.5rem;">
-                <!-- Transport Form -->
-                <div>
-                    <h4 style="margin-bottom: 1rem; color: var(--slate-900);">🚄 Quick Add Transport</h4>
-                    <form action="{% url 'add_transport' %}" method="post" class="booking-form"
-                        style="display: grid; gap: 0.75rem;">
+                <div class="admin-card">
+                    <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
+                        Add New Header</h3>
+                    <p style="color: var(--text-sub); font-size: 0.95rem; font-weight: 600; margin-bottom: 2.5rem;">
+                        Upload a new image and set display text.</p>
+                    <form action="{% url 'add_header' %}" method="post" class="q-form" enctype="multipart/form-data"
+                        style="display: flex; flex-direction: column; gap: 1.5rem;">
                         {% csrf_token %}
-                        <input type="text" name="name" placeholder="Carrier Name (e.g. Indigo)" required>
-                        <input type="text" name="type" placeholder="Type (e.g. Flight)" required>
-                        <div style="display: flex; gap: 0.75rem;">
-                            <input type="number" name="price" placeholder="Ticket Price" required style="flex: 1;">
-                            <input type="number" name="available_seats" placeholder="Seats" required style="flex: 1;">
+                        <div>
+                            <label>Main Heading</label>
+                            <input type="text" name="heading" placeholder="e.g. Travel Beyond Your Imagination"
+                                required>
                         </div>
-                        <button type="submit" class="btn-form">Register Transport</button>
-                    </form>
-                </div>
-
-                <!-- Stay Form -->
-                <div>
-                    <h4 style="margin-bottom: 1rem; color: var(--slate-900);">🏨 Quick Add Stay</h4>
-                    <form action="{% url 'add_stay' %}" method="post" class="booking-form"
-                        style="display: grid; gap: 0.75rem;">
-                        {% csrf_token %}
-                        <input type="text" name="name" placeholder="Hotel Name" required>
-                        <input type="text" name="type" placeholder="Type (e.g. Resort)" required>
-                        <div style="display: flex; gap: 0.75rem;">
-                            <input type="number" name="price_per_night" placeholder="Price/Night" required
-                                style="flex: 1;">
-                            <input type="number" name="available_rooms" placeholder="Rooms" required style="flex: 1;">
+                        <div>
+                            <label>Sub Heading</label>
+                            <textarea name="subheading" placeholder="e.g. Discover the most beautiful places..."
+                                required style="width: 100%; min-height: 100px; resize: none;"></textarea>
                         </div>
-                        <button type="submit" class="btn-form">Register Property</button>
+                        <div>
+                            <label>Header Image</label>
+                            <input type="file" name="image" accept="image/*" required
+                                style="padding: 1rem; border: 2px dashed #e2e8f0; border-radius: 16px; background: white; cursor: pointer; width: 100%;">
+                        </div>
+                        <button type="submit" class="btn-admin" style="margin-top: 1rem;">Upload Header</button>
                     </form>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+
+        <script>
+            function showSection(sectionId) {
+                // Hide all sections
+                const sections = ['overview', 'headers', 'destinations', 'bookings', 'transport', 'stay', 'feedback', 'users'];
+                sections.forEach(s => {
+                    const el = document.getElementById(s + '-section');
+                    if(el) el.style.display = 'none';
+                });
+
+                // Show requested section
+                const target = document.getElementById(sectionId + '-section');
+                if(target) {
+                    target.style.display = 'block';
+                    window.scrollTo(0, 0);
+                }
+
+                // Update active nav item
+                const navItems = document.querySelectorAll('.nav-item');
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.getAttribute('href') === '#' + sectionId) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+
+            // Check URL hash on load
+            window.addEventListener('load', () => {
+                const hash = window.location.hash.replace('#', '');
+                const sections = ['overview', 'headers', 'destinations', 'bookings', 'transport', 'stay', 'feedback', 'users'];
+                if (sections.includes(hash)) {
+                    showSection(hash);
+                } else {
+                    showSection('overview');
+                }
+            });
+        </script>
+
+        <!-- Edit Modal Shell -->
+        <div id="edit-modal" class="admin-modal" onclick="if(event.target === this) closeModal()">
+            <div class="modal-container">
+                <i class="fas fa-times modal-close" onclick="closeModal()"></i>
+                <div id="modal-content">
+                    <!-- Form content populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function closeModal() {
+                document.getElementById('edit-modal').style.display = 'none';
+            }
+
+            function openEditDestination(id, name, price, category, rating, desc, location) {
+                const content = `
+                    <h2 style="margin-bottom: 2rem; font-weight: 800;">Edit Destination</h2>
+                    <form action="/admin-dashboard/edit-destination/${id}/" method="post" class="q-form" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                        {% csrf_token %}
+                        <div><label>Name</label><input type="text" name="name" value="${name}" required></div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div><label>Price</label><input type="number" name="price" value="${price}" required></div>
+                            <div><label>Rating</label><input type="number" step="0.1" name="rating" value="${rating}" required></div>
+                        </div>
+                        <div><label>Category</label><input type="text" name="category" value="${category}" required></div>
+                        <div><label>Location</label><input type="text" name="location" value="${location}" required></div>
+                        <div><label>Description</label><textarea name="description" required style="width:100%; min-height:80px;">${desc}</textarea></div>
+                        <div><label>New Image (Optional)</label><input type="file" name="image" accept="image/*" style="width:100%;"></div>
+                        <button type="submit" class="btn-admin">Update Destination</button>
+                    </form>
+                `;
+                document.getElementById('modal-content').innerHTML = content;
+                document.getElementById('edit-modal').style.display = 'flex';
+            }
+
+            function openEditTransport(id, name, type, price, seats, location, route) {
+                const content = `
+                    <h2 style="margin-bottom: 2rem; font-weight: 800;">Edit Transport</h2>
+                    <form action="/admin-dashboard/edit-transport/${id}/" method="post" class="q-form" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                        {% csrf_token %}
+                        <div><label>Name</label><input type="text" name="name" value="${name}" required></div>
+                        <div><label>Type</label><input type="text" name="type" value="${type}" required></div>
+                        <div><label>Location</label><input type="text" name="location" value="${location}" required></div>
+                        <div><label>Route</label><input type="text" name="route" value="${route}" required></div>
+                        <div><label>Price</label><input type="number" name="price" value="${price}" required></div>
+                        <div><label>Seats</label><input type="number" name="available_seats" value="${seats}" required></div>
+                        <button type="submit" class="btn-admin">Update Transport</button>
+                    </form>
+                `;
+                document.getElementById('modal-content').innerHTML = content;
+                document.getElementById('edit-modal').style.display = 'flex';
+            }
+
+            function openEditStay(id, name, type, price, rooms, location) {
+                const content = `
+                    <h2 style="margin-bottom: 2rem; font-weight: 800;">Edit Accommodation</h2>
+                    <form action="/admin-dashboard/edit-stay/${id}/" method="post" class="q-form" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                        {% csrf_token %}
+                        <div><label>Name</label><input type="text" name="name" value="${name}" required></div>
+                        <div><label>Type</label><input type="text" name="type" value="${type}" required></div>
+                        <div><label>Location</label><input type="text" name="location" value="${location}" required></div>
+                        <div><label>Price per Night</label><input type="number" name="price_per_night" value="${price}" required></div>
+                        <div><label>Rooms</label><input type="number" name="available_rooms" value="${rooms}" required></div>
+                        <button type="submit" class="btn-admin">Update Stay</button>
+                    </form>
+                `;
+                document.getElementById('modal-content').innerHTML = content;
+                document.getElementById('edit-modal').style.display = 'flex';
+            }
+
+            function openEditHeader(id, heading, subheading) {
+                const content = `
+                    <h2 style="margin-bottom: 2rem; font-weight: 800;">Edit Home Header</h2>
+                    <form action="/admin-dashboard/edit-header/${id}/" method="post" class="q-form" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        {% csrf_token %}
+                        <div><label>Main Heading</label><input type="text" name="heading" value="${heading}" required></div>
+                        <div><label>Sub Heading</label><textarea name="subheading" required style="width: 100%; min-height: 100px; resize: none;">${subheading}</textarea></div>
+                        <div><label>New Image (Optional)</label><input type="file" name="image" accept="image/*" style="width:100%;"></div>
+                        <button type="submit" class="btn-admin">Update Header</button>
+                    </form>
+                `;
+                document.getElementById('modal-content').innerHTML = content;
+                document.getElementById('edit-modal').style.display = 'flex';
+            }
+
+            function openEditUser(id, email) {
+                const content = `
+                    <h2 style="margin-bottom: 2rem; font-weight: 800;">Edit User</h2>
+                    <form action="/admin-dashboard/edit-user/${id}/" method="post" class="q-form" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        {% csrf_token %}
+                        <div><label>Email Address</label><input type="email" name="email" value="${email}" required></div>
+                        <p style="font-size: 0.85rem; color: var(--text-sub); margin-top: -0.5rem;">To change roles, click the role badge in the user table.</p>
+                        <button type="submit" class="btn-admin">Update User Info</button>
+                    </form>
+                `;
+                document.getElementById('modal-content').innerHTML = content;
+                document.getElementById('edit-modal').style.display = 'flex';
+            }
+        </script>
+    </main>
+</div>
 {% endblock %}

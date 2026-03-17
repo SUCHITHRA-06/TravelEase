@@ -27,10 +27,13 @@
                     <span class="category-badge"
                         style="background: var(--primary-500); position: relative; top: 0; left: 0;">{{ s.type }}</span>
                 </div>
-                <p class="dest-desc">Luxury experience with world-class amenities and premium service.</p>
-                <div class="card-footer">
-                    <span class="price">₹{{ s.price_per_night }} / Night</span>
-                    <span style="font-size: 0.85rem; color: var(--slate-600);">{{ s.available_rooms }} Rooms left</span>
+                <p class="dest-desc" style="margin-bottom: 0.5rem;"><i class="fas fa-map-marker-alt" style="color: var(--primary-500); margin-right: 0.5rem;"></i>{{ s.location }}</p>
+                <div class="card-footer" style="padding-top: 1rem; border-top: 1px solid var(--slate-100); margin-top: 1rem;">
+                    <div>
+                        <span class="price">₹{{ s.price_per_night }} / Night</span>
+                        <div style="font-size: 0.85rem; color: var(--slate-600);">{{ s.available_rooms }} Rooms left</div>
+                    </div>
+                    <button onclick="openStayBooking('{{ s.id }}', '{{ s.name|escapejs }}', '{{ s.price_per_night }}')" class="btn-main-sm">BookNow</button>
                 </div>
             </div>
         </div>

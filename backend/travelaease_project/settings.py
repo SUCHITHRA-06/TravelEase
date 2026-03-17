@@ -26,6 +26,7 @@ SECRET_KEY = 'django-insecure-1bi-x+-0&kr#204vu49pql0kd3n@%#--#9-q!vbkqfko!yw9$n
 DEBUG = True
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+CSRF_TRUSTED_ORIGINS = ['http://127.0.0.1:8000', 'http://localhost:8000']
 
 
 # Application definition

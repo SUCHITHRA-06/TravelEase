@@ -35,16 +35,13 @@
                 <li><a href="{% url 'feedback' %}"
                         class="{% if request.resolver_match.url_name == 'feedback' %}active{% endif %}">Feedback</a>
                 </li>
-                {% if user.is_staff %}
-                <li><a href="{% url 'admin_dashboard' %}"
-                        class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">Admin
-                        Dashboard</a></li>
-                {% endif %}
             </ul>
             <div id="user-status">
                 {% if user.is_authenticated %}
                 <div class="user-profile">
-                    <span class="user-email">User: {{ user.email }}</span>
+                    <span class="user-info-badge">
+                        <i class="fas fa-user-shield"></i> {{ user.email }}
+                    </span>
                     <form action="{% url 'logout' %}" method="post" style="display:inline;">
                         {% csrf_token %}
                         <button type="submit" class="btn-login logout"><i class="fas fa-sign-out-alt"></i>
@@ -96,58 +93,168 @@
                 <form action="{% url 'book_destination' %}" method="post" class="booking-form" id="global-booking-form">
                     {% csrf_token %}
                     <input type="hidden" name="dest_id" id="book-dest-id">
-                    <div class="form-group"><label>Destination</label><input type="text" id="book-dest" readonly></div>
-                    <div class="input-row">
-                        <div class="form-group"><label>Passengers</label><input type="number" name="passengers"
-                                id="modalPassengers" min="1" value="1" required></div>
-                        <div class="form-group"><label>Total Amount (₹)</label><input type="text" id="totalAmount"
-                                readonly value="0"></div>
+                    <div class="form-group">
+                        <label>Target Destination</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <input type="text" id="book-dest" readonly>
+                        </div>
                     </div>
                     <div class="input-row">
                         <div class="form-group">
-                            <label>Transport</label>
-                            <select name="transport_type" required>
-                                <option value="">Select Transport</option>
-                                <option value="Flight">Flight</option>
-                                <option value="Train">Train</option>
-                                <option value="Bus">Bus</option>
-                            </select>
+                            <label>Passengers</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-users"></i>
+                                <input type="number" name="passengers" id="modalPassengers" min="1" value="1" required>
+                            </div>
                         </div>
                         <div class="form-group">
-                            <label>Stay</label>
-                            <select name="stay_type" required>
-                                <option value="">Select Stay</option>
-                                <option value="Hotel">Hotel</option>
-                                <option value="Resort">Resort</option>
-                                <option value="Hostel">Hostel</option>
-                            </select>
+                            <label>Total Price (₹)</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-tag"></i>
+                                <input type="text" id="totalAmount" readonly value="0">
+                            </div>
                         </div>
                     </div>
-                    <div class="form-group"><label>Travel Date</label><input type="date" name="date" required></div>
-                    <button type="button" class="btn-form" id="open-payment-modal">Confirm Booking</button>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>Transport Mode</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-plane-departure"></i>
+                                <select name="transport_type" required>
+                                    <option value="">Select Option</option>
+                                    <option value="Flight">Flight</option>
+                                    <option value="Train">Train</option>
+                                    <option value="Bus">Bus</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Accommodation</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-hotel"></i>
+                                <select name="stay_type" required>
+                                    <option value="">Select Option</option>
+                                    <option value="Hotel">Hotel</option>
+                                    <option value="Resort">Resort</option>
+                                    <option value="Hostel">Hostel</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Travel Date</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar-day"></i>
+                            <input type="date" name="date" required>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-form" id="open-payment-modal" style="width: 100%; border-radius: 12px; height: 3.8rem; font-weight: 800; font-size: 1.1rem; margin-top: 1rem;">Confirm & Proceed</button>
                 </form>
             </div>
         </div>
+        <div id="transport-booking-modal" class="modal">
+            <div class="modal-content small">
+                <span class="close" onclick="toggleModal('transport-booking-modal')">&times;</span>
+                <div class="modal-header">
+                    <h3>Book Transport</h3>
+                    <p id="trans-title-display"></p>
+                </div>
+                <form action="{% url 'book_transport' %}" method="post" class="booking-form" id="transport-booking-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="transport_id" id="book-trans-id">
+                    <div class="form-group">
+                        <label>Departure Date</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar-alt"></i>
+                            <input type="date" name="date" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Passengers</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-users"></i>
+                            <input type="number" name="passengers" value="1" min="1" required>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-form" style="width: 100%; border-radius: 12px; height: 3.8rem; font-weight: 800; font-size: 1.1rem; margin-top: 1rem;" onclick="openPayment('transport-booking-form')">Confirm & Proceed</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="stay-booking-modal" class="modal">
+            <div class="modal-content small">
+                <span class="close" onclick="toggleModal('stay-booking-modal')">&times;</span>
+                <div class="modal-header">
+                    <h3>Book Accommodation</h3>
+                    <p id="stay-title-display"></p>
+                </div>
+                <form action="{% url 'book_stay' %}" method="post" class="booking-form" id="stay-booking-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="stay_id" id="book-stay-id">
+                    <div class="form-group">
+                        <label>Check-in Date</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar-check"></i>
+                            <input type="date" name="date" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Rooms Required</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-door-open"></i>
+                            <input type="number" name="rooms" value="1" min="1" required>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-form" style="width: 100%; border-radius: 12px; height: 3.8rem; font-weight: 800; font-size: 1.1rem; margin-top: 1rem;" onclick="openPayment('stay-booking-form')">Confirm & Proceed</button>
+                </form>
+            </div>
+        </div>
+
         <div id="payment-modal" class="modal">
-            <div class="modal-content">
+            <div class="modal-content small">
                 <span class="close" onclick="toggleModal('payment-modal')">&times;</span>
-                <h3>Secure Payment Gateway</h3>
+                <div class="modal-header">
+                    <h3 style="color: var(--primary);">Initial Deposit Required</h3>
+                    <p>Pay 10% of total amount to confirm booking</p>
+                </div>
+                
+                <div id="partial-payment-highlight" style="background: #f0fdf4; border: 2px solid #22c55e; border-radius: 12px; padding: 1.5rem; text-align: center; margin-bottom: 1.5rem;">
+                    <span style="display: block; font-size: 0.8rem; text-transform: uppercase; color: #166534; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Amount to Pay Now</span>
+                    <span id="payable-now-amount" style="display: block; font-size: 2.25rem; font-weight: 900; color: #15803d;">₹0</span>
+                    <span style="display: block; font-size: 0.75rem; color: #166534; margin-top: 0.25rem;">(10% of total)</span>
+                </div>
                 <form id="payment-form" class="booking-form">
-                    <input type="text" placeholder="Cardholder Name" required>
-                    <input type="text" placeholder="Card Number (16 Digits)" maxlength="16" required>
-                    <div class="input-row">
-                        <input type="text" placeholder="MM/YY" maxlength="5" required>
-                        <input type="password" placeholder="CVV" maxlength="3" required>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label>Choose Method</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-credit-card"></i>
+                            <select id="payment-method" required>
+                                <option value="UPI">UPI (Google Pay / PhonePe)</option>
+                                <option value="NetBanking">Net Banking</option>
+                                <option value="Card">Debit/Credit Card</option>
+                            </select>
+                        </div>
                     </div>
-                    <button type="submit" class="btn-main">Pay & Confirm Trip</button>
+                    <div id="dummy-payment-info" class="form-group">
+                        <label>Address / UPI ID</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-fingerprint"></i>
+                            <input type="text" placeholder="Enter UPI ID or Username" required>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--slate-500); margin-bottom: 1rem;">Note: This is a dummy payment step for demonstration. No actual funds will be deducted.</p>
+                    <button type="submit" class="btn-main" style="width: 100%;">Confirm & Complete Booking</button>
                 </form>
             </div>
         </div>
+        {% block footer %}
         <footer class="rich-footer">
             <div class="footer-bottom">
                 <p>&copy; 2026 TravelEase. Created with ❤️ for travelers.</p>
             </div>
         </footer>
+        {% endblock %}
         <div class="toast-container" id="toastContainer"></div>
         <script src="{% static 'js/script.js' %}"></script>
         <script>

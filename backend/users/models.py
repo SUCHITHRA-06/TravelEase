@@ -38,3 +38,26 @@ class Feedback(models.Model):
 
     def __str__(self):
         return f"Feedback from {self.user.email}"
+
+class Header(models.Model):
+    image = models.ImageField(upload_to='headers/')
+    heading = models.CharField(max_length=200)
+    subheading = models.CharField(max_length=500)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.heading
+
+    @property
+    def image_url(self):
+        if self.image:
+            name = str(self.image.name)
+            if name.startswith(('http://', 'https://', 'http:/', 'https:/')):
+                if name.startswith('https:/') and not name.startswith('https://'):
+                    return name.replace('https:/', 'https://', 1)
+                if name.startswith('http:/') and not name.startswith('http://'):
+                    return name.replace('http:/', 'http://', 1)
+                return name
+            return self.image.url
+        return "/static/images/placeholder.jpg"

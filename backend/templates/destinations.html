@@ -27,7 +27,7 @@
         <div class="card reveal" data-category="{{ dest.category }}">
             <div class="card-image-wrap">
                 <span class="category-badge">{{ dest.category }}</span>
-                <img src="{{ dest.image }}" alt="{{ dest.name }}" crossorigin="anonymous">
+                <img src="{{ dest.image_url }}" alt="{{ dest.name }}" crossorigin="anonymous">
             </div>
             <div class="card-body">
                 <div class="card-header">
@@ -53,13 +53,13 @@
     var destinationsData = [
         {% for dest in destinations %}
     {
-        id: { { dest.id } },
+        id: {{ dest.id }},
         name: "{{ dest.name|escapejs }}",
-            price: { { dest.price } },
+        price: {{ dest.price }},
         category: "{{ dest.category|escapejs }}",
-            rating: { { dest.rating } },
+        rating: {{ dest.rating }},
         desc: "{{ dest.description|escapejs }}",
-            img: "{{ dest.image|escapejs }}"
+        img: "{{ dest.image_url|escapejs }}"
     } {% if not forloop.last %}, {% endif %}
     {% endfor %}
     ];

@@ -35,13 +35,30 @@ def seed():
     
     # Transport
     trans_data = [
-        { "name": "Indigo", "type": "Flight", "price": 5000, "available_seats": 180 },
-        { "name": "Rajdhani Express", "type": "Train", "price": 2500, "available_seats": 72 },
-        { "name": "Volvo Multi-Axle", "type": "Bus", "price": 1200, "available_seats": 45 }
+        # Flights
+        { "name": "IndiGo 6E-202", "type": "Flight", "price": 4500, "available_seats": 180, "from_location": "Delhi", "to_location": "Mumbai", "route": "Delhi → Mumbai" },
+        { "name": "Air India AI-101", "type": "Flight", "price": 6200, "available_seats": 150, "from_location": "Mumbai", "to_location": "Bangalore", "route": "Mumbai → Bangalore" },
+        { "name": "SpiceJet SG-305", "type": "Flight", "price": 3800, "available_seats": 180, "from_location": "Bangalore", "to_location": "Chennai", "route": "Bangalore → Chennai" },
+        { "name": "Vistara UK-808", "type": "Flight", "price": 7500, "available_seats": 120, "from_location": "Delhi", "to_location": "Kolkata", "route": "Delhi → Kolkata" },
+        { "name": "GoFirst G8-201", "type": "Flight", "price": 5100, "available_seats": 160, "from_location": "Mumbai", "to_location": "Goa", "route": "Mumbai → Goa" },
+        # Trains
+        { "name": "Rajdhani Express 12951", "type": "Train", "price": 2200, "available_seats": 72, "from_location": "Delhi", "to_location": "Mumbai", "route": "Delhi → Mumbai (Rajdhani)" },
+        { "name": "Shatabdi Express 12009", "type": "Train", "price": 1400, "available_seats": 90, "from_location": "Mumbai", "to_location": "Pune", "route": "Mumbai → Pune" },
+        { "name": "Duronto Express 12220", "type": "Train", "price": 1800, "available_seats": 80, "from_location": "Kolkata", "to_location": "Delhi", "route": "Kolkata → Delhi" },
+        { "name": "Kerala Express 12625", "type": "Train", "price": 1600, "available_seats": 65, "from_location": "Chennai", "to_location": "Trivandrum", "route": "Chennai → Trivandrum" },
+        { "name": "Howrah Mail 12809", "type": "Train", "price": 900, "available_seats": 110, "from_location": "Chennai", "to_location": "Kolkata", "route": "Chennai → Kolkata" },
+        # Buses
+        { "name": "VRL Travels A/C Sleeper", "type": "Bus", "price": 900, "available_seats": 45, "from_location": "Bangalore", "to_location": "Mumbai", "route": "Bangalore → Mumbai" },
+        { "name": "SRS Travels Volvo", "type": "Bus", "price": 750, "available_seats": 40, "from_location": "Chennai", "to_location": "Bangalore", "route": "Chennai → Bangalore" },
+        { "name": "KSRTC Airavat", "type": "Bus", "price": 600, "available_seats": 50, "from_location": "Bangalore", "to_location": "Mysore", "route": "Bangalore → Mysore" },
+        { "name": "Orange Tours Express", "type": "Bus", "price": 1100, "available_seats": 35, "from_location": "Delhi", "to_location": "Jaipur", "route": "Delhi → Jaipur" },
+        { "name": "Paulo Travels Sleeper", "type": "Bus", "price": 1300, "available_seats": 30, "from_location": "Mumbai", "to_location": "Goa", "route": "Mumbai → Goa" },
     ]
     print("Seeding transport...")
     for t in trans_data:
-        Transport.objects.get_or_create(**t)
+        name = t.pop('name')
+        from transport.models import Transport
+        Transport.objects.update_or_create(name=name, defaults=t)
 
     # Stay
     stay_data = [

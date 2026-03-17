@@ -206,6 +206,68 @@ function openBooking(destId) {
     toggleModal('booking-modal');
 }
 
+var currentTransportPrice = 0;
+function openTransportBooking(id, name, price) {
+    if (typeof window.USER_LOGGED_IN !== 'undefined' && !window.USER_LOGGED_IN) {
+        toggleModal('login-modal');
+        showToast('Please login first to book transport.', 'warning');
+        return;
+    }
+    currentTransportPrice = parseFloat(price) || 0;
+    document.getElementById('book-trans-id').value = id;
+    document.getElementById('trans-title-display').innerText = `Booking: ${name}`;
+    toggleModal('transport-booking-modal');
+}
+
+var currentStayPrice = 0;
+function openStayBooking(id, name, price) {
+    if (typeof window.USER_LOGGED_IN !== 'undefined' && !window.USER_LOGGED_IN) {
+        toggleModal('login-modal');
+        showToast('Please login first to book stay.', 'warning');
+        return;
+    }
+    currentStayPrice = parseFloat(price) || 0;
+    document.getElementById('book-stay-id').value = id;
+    document.getElementById('stay-title-display').innerText = `Stay at: ${name}`;
+    toggleModal('stay-booking-modal');
+}
+
+// Global variable to track which form is being paid for
+let pendingFormId = null;
+
+function openPayment(formId) {
+    console.log('Opening payment for form:', formId);
+    pendingFormId = formId;
+    
+    // Calculate 10% of the total amount based on which form is being used
+    let total = 0;
+    if (formId === 'global-booking-form') {
+        const val = document.getElementById('totalAmount').value.replace(/,/g, '');
+        total = parseFloat(val) || 0;
+    } else if (formId === 'transport-booking-form') {
+        const pax = parseInt(document.querySelector('#transport-booking-form input[name="passengers"]').value) || 1;
+        total = pax * currentTransportPrice;
+    } else if (formId === 'stay-booking-form') {
+        const rooms = parseInt(document.querySelector('#stay-booking-form input[name="rooms"]').value) || 1;
+        total = rooms * currentStayPrice;
+    }
+
+    const payableNow = (total * 0.1).toLocaleString('en-IN');
+    const payableEl = document.getElementById('payable-now-amount');
+    if (payableEl) {
+        payableEl.innerText = `₹${payableNow}`;
+    }
+    
+    // Close current open modal (booking, transport, or stay)
+    const modals = ['booking-modal', 'transport-booking-modal', 'stay-booking-modal'];
+    modals.forEach(m => {
+        const el = document.getElementById(m);
+        if (el) el.classList.remove('active');
+    });
+    
+    toggleModal('payment-modal');
+}
+
 // Global Event Listeners
 function setupEventListeners() {
     const passengers = document.getElementById('modalPassengers');
@@ -221,16 +283,38 @@ function setupEventListeners() {
     if (paymentForm) {
         paymentForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const mainForm = document.getElementById('global-booking-form');
-            if (mainForm) mainForm.submit();
+            console.log('Dummy payment confirmed. Submitting:', pendingFormId);
+            const targetForm = document.getElementById(pendingFormId);
+            if (targetForm) {
+                targetForm.submit();
+            } else {
+                // Fallback to global if something went wrong
+                const mainForm = document.getElementById('global-booking-form');
+                if (mainForm) mainForm.submit();
+            }
         });
     }
 
-    const openPayment = document.getElementById('open-payment-modal');
-    if (openPayment) {
-        openPayment.addEventListener('click', () => {
-            toggleModal('booking-modal');
-            toggleModal('payment-modal');
+    const openPaymentBtn = document.getElementById('open-payment-modal');
+    if (openPaymentBtn) {
+        openPaymentBtn.addEventListener('click', () => {
+            openPayment('global-booking-form');
+        });
+    }
+
+    // Dynamic payment info placeholder update
+    const paymentMethod = document.getElementById('payment-method');
+    const paymentInput = document.querySelector('#dummy-payment-info input');
+    if (paymentMethod && paymentInput) {
+        paymentMethod.addEventListener('change', () => {
+            const method = paymentMethod.value;
+            if (method === 'UPI') {
+                paymentInput.placeholder = 'Enter UPI ID (e.g., user@okicici)';
+            } else if (method === 'NetBanking') {
+                paymentInput.placeholder = 'Enter Bank Username';
+            } else {
+                paymentInput.placeholder = 'Enter Card Last 4 Digits';
+            }
         });
     }
 }

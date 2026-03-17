@@ -6,25 +6,29 @@
 {% block content %}
 <header class="hero-reveal">
     <div class="hero-carousel" id="heroCarousel">
+        {% for header in active_headers %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}"
+            style="background-image: url('{{ header.image.url }}')">
+        </div>
+        {% empty %}
         <div class="carousel-item active"
             style="background-image: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1920&q=80')">
         </div>
-        <div class="carousel-item"
-            style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80')">
-        </div>
-        <div class="carousel-item"
-            style="background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1920&q=80')">
-        </div>
-        <div class="carousel-item"
-            style="background-image: url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1920&q=80')">
-        </div>
+        {% endfor %}
     </div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
-        <h1 class="reveal">Travel Beyond Your <span>Imagination</span></h1>
-        <p class="hero-subtitle reveal">Discover the most beautiful places in the world with TravelEase.</p>
+        {% with first_header=active_headers.0 %}
+        <h1 class="reveal" id="heroHeading">
+            {% if first_header %}{{ first_header.heading|safe }}{% else %}Travel Beyond Your <span>Imagination</span>{% endif %}
+        </h1>
+        <p class="hero-subtitle reveal" id="heroSubheading">
+            {% if first_header %}{{ first_header.subheading }}{% else %}Discover the most beautiful places in the world with TravelEase.{% endif %}
+        </p>
+        {% endwith %}
         <div class="search-container reveal">
-            <input type="text" id="destSearchHome" placeholder="Where do you want to go?">
+            <div class="search-icon" style="position: absolute; left: 1.5rem; color: var(--slate-400);">🔍</div>
+            <input type="text" id="destSearchHome" placeholder="Where do you want to go?" style="padding-left: 3.5rem;">
             <button
                 onclick="window.location.href='/destinations/?q=' + encodeURIComponent(document.getElementById('destSearchHome').value)">Explore
                 Now</button>
@@ -40,10 +44,10 @@
 
     <div class="grid">
         {% for dest in featured_destinations %}
-        <div class="card reveal">
+        <div class="card reveal" data-category="{{ dest.category }}">
             <div class="card-image-wrap">
                 <span class="category-badge">{{ dest.category }}</span>
-                <img src="{{ dest.image }}" alt="{{ dest.name }}" crossorigin="anonymous">
+                <img src="{{ dest.image_url }}" alt="{{ dest.name }}" crossorigin="anonymous">
             </div>
             <div class="card-body">
                 <div class="card-header">
@@ -106,21 +110,21 @@
 
 {% block extra_js %}
 <script>
-    // Since we removed static destinations array from script.js, we provide it here for the current page
-    if (typeof destinations === 'undefined') {
-        var destinations = [];
-    }
-    {% for dest in featured_destinations %}
-    destinations.push({
+    var destinationsData = [
+        {% for dest in featured_destinations %}
+    {
         id: {{ dest.id }},
         name: "{{ dest.name|escapejs }}",
         price: {{ dest.price }},
         category: "{{ dest.category|escapejs }}",
         rating: {{ dest.rating }},
         desc: "{{ dest.description|escapejs }}",
-        img: "{{ dest.image|escapejs }}"
-    });
+        img: "{{ dest.image_url|escapejs }}"
+    } {% if not forloop.last %}, {% endif %}
     {% endfor %}
+    ];
+    if (typeof destinations === 'undefined') { var destinations = []; }
+    destinationsData.forEach(function (d) { destinations.push(d); });
 
     // Hero Carousel Logic
     window.addEventListener('load', () => {

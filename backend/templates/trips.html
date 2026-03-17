@@ -4,6 +4,202 @@
 {% block title %}My Trips | TravelEase{% endblock %}
 
 {% block content %}
+{% block extra_css %}
+<style>
+    .trip-card-modern {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        border: 1px solid var(--slate-100);
+        margin-bottom: 2rem;
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .trip-card-modern:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        border-color: var(--primary-100);
+    }
+
+    .trip-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-top: 1px solid var(--slate-100);
+        padding-top: 1.5rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .trip-financials {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .trip-total {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--slate-900);
+    }
+
+    .trip-total span {
+        color: var(--primary-600);
+    }
+
+    .payment-summary {
+        display: flex;
+        gap: 1.25rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .trip-actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .btn-action {
+        padding: 0.7rem 1.4rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        gap: 8px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-action i {
+        font-size: 1rem;
+    }
+
+    .btn-action.pay {
+        background: linear-gradient(135deg, #10b981, #059669) !important;
+        color: white !important;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2) !important;
+    }
+
+    .btn-action.edit-trip-btn {
+        background: var(--slate-100);
+        color: var(--slate-700);
+    }
+
+    .btn-action.cancel {
+        background: #fff1f2;
+        color: #e11d48;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-3px);
+        filter: brightness(1.05);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-action.pay:hover {
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3) !important;
+    }
+
+    @media (max-width: 768px) {
+        .trip-card-footer {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .trip-actions {
+            width: 100%;
+            justify-content: stretch;
+        }
+        .btn-action {
+            flex: 1;
+        }
+    }
+
+    .trip-id {
+        font-size: 0.75rem;
+        color: #64748b;
+        font-weight: 700;
+        background: #f1f5f9;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+        border: 1px solid #e2e8f0;
+    }
+    .flash-success {
+        animation: flashGreen 2s ease forwards;
+        border-color: #10b981 !important;
+    }
+    @keyframes flashGreen {
+        0% { box-shadow: 0 0 0 0px rgba(16, 185, 129, 0); }
+        20% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.2); }
+        100% { box-shadow: 0 0 0 0px rgba(16, 185, 129, 0); }
+    }
+    .hidden-pay {
+        display: none !important;
+    }
+
+    /* Filter Tabs */
+    .trip-filters {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 3rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 0.8rem 1.6rem;
+        border-radius: 50px;
+        background: white;
+        color: var(--slate-600);
+        font-weight: 700;
+        font-size: 0.9rem;
+        border: 1px solid var(--slate-200);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-btn:hover {
+        border-color: var(--primary-300);
+        color: var(--primary-600);
+        transform: translateY(-2px);
+    }
+
+    .filter-btn.active {
+        background: var(--primary-600);
+        color: white;
+        border-color: var(--primary-600);
+        box-shadow: 0 10px 15px -3px rgba(249, 115, 22, 0.25);
+    }
+
+    .trip-card-modern.hidden-trip {
+        display: none;
+    }
+
+    .type-badge {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        font-weight: 900;
+        letter-spacing: 0.05em;
+        margin-left: 0.75rem;
+        padding: 2px 8px;
+        border-radius: 4px;
+        vertical-align: middle;
+    }
+    .type-dest { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .type-trans { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    .type-stay { background: #fffbeb; color: #92400e; border: 1px solid #fef3c7; }
+</style>
+{% endblock %}
+
 <header class="page-header"
     style="height: 30vh; background: var(--bg-900); display: flex; align-items: center; justify-content: center;">
     <div class="hero-content">
@@ -13,13 +209,29 @@
 </header>
 
 <section class="container">
+    <div class="trip-filters reveal visible">
+        <button class="filter-btn active" onclick="filterTrips('all', this)">All Adventures</button>
+        <button class="filter-btn" onclick="filterTrips('destination', this)">Vacation Packages</button>
+        <button class="filter-btn" onclick="filterTrips('transport', this)">Transport Only</button>
+        <button class="filter-btn" onclick="filterTrips('stay', this)">Stay Only</button>
+    </div>
+
     <div id="trip-list" class="trip-container">
         {% for booking in bookings %}
-        <div class="trip-card-modern reveal visible" data-booking-id="{{ booking.id }}">
+        <div class="trip-card-modern reveal visible" 
+             data-booking-id="{{ booking.id }}" 
+             data-type="{% if booking.destination %}destination{% elif booking.transport %}transport{% elif booking.stay %}stay{% endif %}">
             <div class="trip-card-header">
                 <div class="trip-main-info">
                     <span class="trip-id">#TRP-{{ booking.id }}</span>
-                    <h3>📍 {{ booking.destination.name }}</h3>
+                    {% if booking.destination %}
+                    <span class="type-badge type-dest">Package</span>
+                    {% elif booking.transport %}
+                    <span class="type-badge type-trans">Transport</span>
+                    {% elif booking.stay %}
+                    <span class="type-badge type-stay">Stay</span>
+                    {% endif %}
+                    <h3>📍 {% if booking.destination %}{{ booking.destination.name }}{% elif booking.transport %}{{ booking.transport.name }}{% elif booking.stay %}{{ booking.stay.name }}{% else %}Trip #{{ booking.id }}{% endif %}</h3>
                 </div>
 
                 <span class="trip-status 
@@ -30,6 +242,9 @@
                     {% else %}
                         status-completed
                     {% endif %}">
+                    {% if booking.status == 'Booked' %}<i class="fas fa-clock"></i> 
+                    {% elif booking.status == 'Cancelled' %}<i class="fas fa-times-circle"></i> 
+                    {% else %}<i class="fas fa-check-circle"></i> {% endif %}
                     {{ booking.status }}
                 </span>
             </div>
@@ -54,24 +269,39 @@
             </div>
 
             <div class="trip-card-footer">
-                <div class="trip-total">
-                    Total: <span>₹{{ booking.total_price }}</span>
+                <div class="trip-financials">
+                    <div class="trip-total">Total: <span>₹{{ booking.total_price|floatformat:2 }}</span></div>
+                    <div class="payment-summary">
+                        <span>Paid: <b style="color: #059669;">₹{{ booking.paid_amount|floatformat:2 }}</b></span>
+                        {% if not booking.is_fully_paid %}
+                        <span>Pending: <b style="color: #e11d48;">₹{{ booking.pending_amount|floatformat:2 }}</b></span>
+                        {% else %}
+                        <span><b style="color: #059669;"><i class="fas fa-check-circle"></i> Fully Paid</b></span>
+                        {% endif %}
+                    </div>
                 </div>
 
                 <div class="trip-actions">
                     {% if booking.status == 'Booked' %}
+                    <!-- PAY REMAINING -->
+                    <a href="{% url 'pay_remaining' booking.id %}" 
+                       class="btn-action pay {% if booking.is_fully_paid %}hidden-pay{% endif %}" 
+                       data-pending="{{ booking.pending_amount }}"
+                       onclick="return confirmPay(this)">
+                        <i class="fas fa-wallet"></i> Pay Now
+                    </a>
+                    
                     <!-- EDIT BUTTON -->
-                    <button type="button"
-                        class="btn-action edit-trip-btn"
-                        onclick="openEditModal(
-                            '{{ booking.id|stringformat:"s" }}',
-                            '{{ booking.destination.name|escapejs }}',
-                            '{{ booking.date|date:"Y-m-d" }}',
-                            '{{ booking.transport_type|escapejs }}',
-                            '{{ booking.stay_type|escapejs }}',
-                            '{{ booking.passengers|stringformat:"s" }}'
-                        )">
-                        Edit
+                    <button type="button" class="btn-action edit-trip-btn" 
+                            data-id="{{ booking.id }}"
+                            data-name="{% if booking.destination %}{{ booking.destination.name|escapejs }}{% elif booking.transport %}{{ booking.transport.name|escapejs }}{% elif booking.stay %}{{ booking.stay.name|escapejs }}{% else %}Trip #{{ booking.id }}{% endif %}"
+                            data-date="{{ booking.date|date:'Y-m-d' }}"
+                            data-transport="{{ booking.transport_type|default:''|escapejs }}"
+                            data-stay="{{ booking.stay_type|default:''|escapejs }}"
+                            data-passengers="{{ booking.passengers }}"
+                            data-type="{% if booking.destination %}destination{% elif booking.transport %}transport{% elif booking.stay %}stay{% endif %}"
+                            onclick="openEditFromData(this)">
+                        <i class="fas fa-pen-fancy"></i> Edit
                     </button>
 
                     <!-- CANCEL FORM -->
@@ -80,7 +310,7 @@
                           onsubmit="return confirm('Are you sure you want to cancel this trip?')">
                         {% csrf_token %}
                         <button type="submit" class="btn-action cancel">
-                            Cancel
+                            <i class="fas fa-times"></i> Cancel
                         </button>
                     </form>
                     {% endif %}
@@ -119,32 +349,44 @@
             <div class="form-grid">
                 <div class="form-group">
                     <label for="edit-passengers">Number of Passengers</label>
-                    <input type="number" name="passengers" id="edit-passengers" min="1" required>
+                    <div class="input-wrapper">
+                        <i class="fas fa-users"></i>
+                        <input type="number" name="passengers" id="edit-passengers" min="1" required>
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label for="edit-date">Departure Date</label>
-                    <input type="date" name="date" id="edit-date" required>
+                    <div class="input-wrapper">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="date" name="date" id="edit-date" required>
+                    </div>
                 </div>
             </div>
 
             <div class="form-grid">
-                <div class="form-group">
+                <div class="form-group" id="edit-transport-group">
                     <label for="edit-transport">Transport Mode</label>
-                    <select name="transport_type" id="edit-transport" required>
-                        <option value="Flight">Flight</option>
-                        <option value="Train">Train</option>
-                        <option value="Bus">Bus</option>
-                    </select>
+                    <div class="input-wrapper">
+                        <i class="fas fa-shuttle-van"></i>
+                        <select name="transport_type" id="edit-transport">
+                            <option value="Flight">Flight</option>
+                            <option value="Train">Train</option>
+                            <option value="Bus">Bus</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group" id="edit-stay-group">
                     <label for="edit-stay">Accommodation</label>
-                    <select name="stay_type" id="edit-stay" required>
-                        <option value="Hotel">Hotel</option>
-                        <option value="Resort">Resort</option>
-                        <option value="Hostel">Hostel</option>
-                    </select>
+                    <div class="input-wrapper">
+                        <i class="fas fa-hotel"></i>
+                        <select name="stay_type" id="edit-stay">
+                            <option value="Hotel">Hotel</option>
+                            <option value="Resort">Resort</option>
+                            <option value="Hostel">Hostel</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -163,24 +405,82 @@
 
 {% block extra_js %}
 <script>
+    // Open modal using data attributes
+    function openEditFromData(btn) {
+        const id = btn.dataset.id;
+        const destName = btn.dataset.name;
+        const date = btn.dataset.date;
+        const transport = btn.dataset.transport;
+        const stay = btn.dataset.stay;
+        const passengers = btn.dataset.passengers;
+        const type = btn.dataset.type;
+        
+        openEditModal(id, destName, date, transport, stay, passengers, type);
+    }
+
     // Open modal and pre-fill values
-    function openEditModal(id, destName, date, transport, stay, passengers) {
+    function openEditModal(id, destName, date, transport, stay, passengers, type) {
         const modal = document.getElementById('edit-booking-modal');
         const form = document.getElementById('edit-booking-form');
 
         form.dataset.bookingId = id;
+        form.dataset.bookingType = type;
         form.action = `/bookings/edit/${id}/`;
 
         document.getElementById('edit-dest-display').textContent = "📍 " + destName;
         document.getElementById('edit-date').value = date;
         document.getElementById('edit-passengers').value = passengers;
-        document.getElementById('edit-transport').value = transport;
-        document.getElementById('edit-stay').value = stay;
+        
+        const transSelect = document.getElementById('edit-transport');
+        const staySelect = document.getElementById('edit-stay');
+        const transGroup = document.getElementById('edit-transport-group');
+        const stayGroup = document.getElementById('edit-stay-group');
+
+        // Reset selects
+        transSelect.value = transport || "Flight";
+        staySelect.value = stay || "Hotel";
+
+        // Show/Hide fields based on type
+        if (type === 'transport') {
+            transGroup.style.display = 'block';
+            stayGroup.style.display = 'none';
+            transSelect.required = true;
+            staySelect.required = false;
+        } else if (type === 'stay') {
+            transGroup.style.display = 'none';
+            stayGroup.style.display = 'block';
+            transSelect.required = false;
+            staySelect.required = true;
+        } else {
+            transGroup.style.display = 'block';
+            stayGroup.style.display = 'block';
+            transSelect.required = true;
+            staySelect.required = true;
+        }
 
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('edit-date').setAttribute('min', today);
 
         modal.style.display = "flex";
+    }
+
+    // Filter Logic
+    function filterTrips(type, btn) {
+        // Update active button
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+
+        const cards = document.querySelectorAll('.trip-card-modern');
+        cards.forEach(card => {
+            if (type === 'all' || card.dataset.type === type) {
+                card.classList.remove('hidden-trip');
+            } else {
+                card.classList.add('hidden-trip');
+            }
+        });
+
+        // Trigger reveal check
+        if (typeof initReveal === 'function') initReveal();
     }
 
     // Close modal
@@ -197,20 +497,38 @@
         }
     }
 
+    // Confirm payment with live data
+    function confirmPay(link) {
+        const pending = link.dataset.pending;
+        return confirm(`Confirm payment for the remaining balance of ₹${parseFloat(pending).toFixed(2)}?`);
+    }
+
     // AJAX form submission for live updates
     async function submitEditForm(event) {
         event.preventDefault();
         const form = event.target;
         const bookingId = form.dataset.bookingId;
 
+        const type = form.dataset.bookingType;
         const data = {
             passengers: form.passengers.value,
-            date: form.date.value,
-            transport_type: form.transport_type.value,
-            stay_type: form.stay_type.value
+            date: form.date.value
         };
 
+        if (type === 'destination' || type === 'transport') {
+            data.transport_type = form.transport_type.value;
+        }
+        if (type === 'destination' || type === 'stay') {
+            data.stay_type = form.stay_type.value;
+        }
+
         const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        // Visual feedback on button
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
 
         try {
             const response = await fetch(`/bookings/edit/${bookingId}/`, {
@@ -222,25 +540,83 @@
                 body: JSON.stringify(data)
             });
 
-            if (!response.ok) throw new Error("Failed to update booking");
+            const contentType = response.headers.get("content-type");
+            if (!response.ok) {
+                if (contentType && contentType.includes("application/json")) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || "Failed to update booking");
+                } else {
+                    const text = await response.text();
+                    console.error("Server Error HTML:", text);
+                    throw new Error(`Server returned HTML error (${response.status}). Please check console.`);
+                }
+            }
+
+            if (!contentType || !contentType.includes("application/json")) {
+                throw new Error("Server did not return JSON. Check configuration.");
+            }
 
             const result = await response.json();
 
-            // Update trip card live
+            // 1. CLOSE MODAL IMMEDIATELY
+            closeModal('edit-booking-modal');
+
+            // 2. UPDATE UI
             const card = document.querySelector(`.trip-card-modern[data-booking-id='${bookingId}']`);
             if (card) {
                 card.querySelector('.date-value').textContent = result.date_formatted;
                 card.querySelector('.passengers-value').textContent = result.passengers;
                 card.querySelector('.transport-value').textContent = result.transport_type;
                 card.querySelector('.stay-value').textContent = result.stay_type;
+                
+                const totalEl = card.querySelector('.trip-total span');
+                if (totalEl) totalEl.textContent = '₹' + result.total_price.toFixed(2);
+                
+                const summaryEl = card.querySelector('.payment-summary');
+                if (summaryEl) {
+                    let html = `<span>Paid: <b style="color: #059669;">₹${result.paid_amount.toFixed(2)}</b></span>`;
+                    if (!result.is_fully_paid) {
+                        html += `<span>Pending: <b style="color: #e11d48;">₹${result.pending_amount.toFixed(2)}</b></span>`;
+                    } else {
+                        html += `<span><b style="color: #059669;"><i class="fas fa-check-circle"></i> Fully Paid</b></span>`;
+                    }
+                    summaryEl.innerHTML = html;
+                }
+
+                // Update metadata for next edit
+                const editBtn = card.querySelector('.edit-trip-btn');
+                if (editBtn) {
+                    editBtn.dataset.date = form.date.value;
+                    editBtn.dataset.passengers = result.passengers;
+                    editBtn.dataset.transport = result.transport_type;
+                    editBtn.dataset.stay = result.stay_type;
+                }
+
+                // Update Pay Now button
+                const payBtn = card.querySelector('.btn-action.pay');
+                if (payBtn) {
+                    if (result.is_fully_paid) {
+                        payBtn.classList.add('hidden-pay');
+                    } else {
+                        payBtn.classList.remove('hidden-pay');
+                        payBtn.dataset.pending = result.pending_amount;
+                    }
+                }
+
+                // Flash animation
+                card.classList.add('flash-success');
+                setTimeout(() => card.classList.remove('flash-success'), 3000);
+                
+                // Scroll to card if it's not in view
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
 
-            alert("Trip updated successfully!");
-            closeModal('edit-booking-modal');
-
         } catch (error) {
-            alert("Error updating trip: " + error.message);
+            alert("Update error: " + error.message);
             console.error(error);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
         }
     }
 </script>

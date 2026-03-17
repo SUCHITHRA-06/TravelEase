@@ -4,41 +4,329 @@
 {% block title %}Transport | TravelEase{% endblock %}
 
 {% block content %}
+<style>
+    .search-filter-section {
+        background: #fff;
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin: -4rem auto 3rem;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        border: 1px solid rgba(0,0,0,0.05);
+        z-index: 10;
+        position: relative;
+    }
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        align-items: flex-end;
+    }
+    .filter-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #64748b;
+        margin-bottom: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .filter-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    .filter-input-wrapper i {
+        position: absolute;
+        left: 1rem;
+        color: #94a3b8;
+        font-size: 1.1rem;
+    }
+    .filter-select {
+        width: 100%;
+        padding: 1rem 1rem 1rem 2.8rem;
+        border-radius: 12px;
+        border: 2px solid #f1f5f9;
+        background: #f8fafc;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1e293b;
+        transition: all 0.3s ease;
+        appearance: none;
+        cursor: pointer;
+    }
+    .filter-select:focus {
+        border-color: #3b82f6;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        outline: none;
+    }
+    .btn-search {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+    .btn-search:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    }
+    .transport-card {
+        background: #fff;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid #f1f5f9;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+    .transport-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 30px rgba(0,0,0,0.06);
+    }
+    .transport-header {
+        padding: 1.5rem;
+        background: #f8fafc;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .transport-type {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        background: #dbeafe;
+        color: #2563eb;
+    }
+    .route-info {
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .location-box {
+        flex: 1;
+    }
+    .location-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: #94a3b8;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    .location-city {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+    .route-arrow {
+        color: #cbd5e1;
+        font-size: 1.2rem;
+    }
+    @media (max-width: 992px) {
+        .filter-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @media (max-width: 576px) {
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
 <header class="page-header"
-    style="height: 40vh; background: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1436491865332-7a61a109c0f3?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
-    <div class="hero-content">
-        <h1>Travel in Comfort</h1>
-        <p>Choose the best way to reach your dream destination</p>
+    style="height: 45vh; background: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1436491865332-7a61a109c0f3?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
+    <div class="hero-content" style="text-align: center;">
+        <h1 style="font-size: 3.5rem; font-weight: 900; margin-bottom: 1rem;">Book New Tickets</h1>
+        <p style="font-size: 1.25rem; opacity: 0.9; max-width: 600px; margin: 0 auto;">Select your journey details and find the premium way to travel across India</p>
     </div>
 </header>
 
-<section class="container reveal">
-    <div class="section-header">
-        <h2>Available Transport</h2>
-        <p>Premium travel options for your journey</p>
+<section class="container" style="max-width: 1200px;">
+    <!-- SEARCH SECTION -->
+    <div class="search-filter-section">
+        <form id="transport-filter-form" class="filter-grid">
+            <div class="filter-group">
+                <label>Leaving From</label>
+                <div class="filter-input-wrapper">
+                    <i class="fas fa-plane-departure"></i>
+                    <select name="from" id="filter-from" class="filter-select">
+                        <option value="">Select Origin</option>
+                        {% for loc in from_locations %}
+                        <option value="{{ loc }}">{{ loc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="filter-group">
+                <label>Going To</label>
+                <div class="filter-input-wrapper">
+                    <i class="fas fa-plane-arrival"></i>
+                    <select name="to" id="filter-to" class="filter-select">
+                        <option value="">Select Destination</option>
+                        {% for loc in to_locations %}
+                        <option value="{{ loc }}">{{ loc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="filter-group">
+                <label>Travel Mode</label>
+                <div class="filter-input-wrapper">
+                    <i class="fas fa-shuttle-van"></i>
+                    <select name="mode" id="filter-mode" class="filter-select">
+                        <option value="">All Modes</option>
+                        <option value="Flight">Flight</option>
+                        <option value="Train">Train</option>
+                        <option value="Bus">Bus</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn-search">
+                <i class="fas fa-search"></i>
+                Find Travel
+            </button>
+        </form>
     </div>
 
-    <div class="grid">
+    <div class="section-header">
+        <h2 style="font-size: 2rem; font-weight: 800; color: #1e293b; margin-bottom: 0.5rem;">Current Travel Options</h2>
+        <p style="color: #64748b;">Browse all available routes or use filters above for specific journeys</p>
+    </div>
+
+    <!-- TRANSPORT GRID -->
+    <div id="transport-list" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem; margin-top: 2rem;">
         {% for t in transports %}
-        <div class="card reveal">
-            <div class="card-body">
-                <div class="card-header">
-                    <h3>{{ t.name }}</h3>
-                    <span class="category-badge"
-                        style="background: var(--primary-500); position: relative; top: 0; left: 0;">{{ t.type }}</span>
+        <div class="transport-card reveal visible">
+            <div class="transport-header">
+                <h3 style="font-size: 1.1rem; font-weight: 800; color: #1e293b;">{{ t.name }}</h3>
+                <span class="transport-type">{{ t.type }}</span>
+            </div>
+            
+            <div class="route-info">
+                <div class="location-box">
+                    <div class="location-label">From</div>
+                    <div class="location-city">{{ t.from_location }}</div>
                 </div>
-                <p class="dest-desc">Direct transport with verified safety standards and comfortable seating.</p>
-                <div class="card-footer">
-                    <span class="price">₹{{ t.price }}</span>
-                    <span style="font-size: 0.85rem; color: var(--slate-600);">{{ t.available_seats }} Seats left</span>
+                <i class="fas fa-long-arrow-alt-right route-arrow"></i>
+                <div class="location-box">
+                    <div class="location-label">To</div>
+                    <div class="location-city">{{ t.to_location }}</div>
+                </div>
+            </div>
+
+            <div style="padding: 0 1.5rem 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1.5rem; border-top: 1px solid #f1f5f9;">
+                    <div>
+                        <div style="font-size: 1.5rem; font-weight: 900; color: #3b82f6;">₹{{ t.price|floatformat:0 }}</div>
+                        <div style="font-size: 0.8rem; font-weight: 600; color: {% if t.available_seats < 20 %}#ef4444{% else %}#10b981{% endif %};">
+                            <i class="fas fa-user-friends" style="margin-right: 0.4rem;"></i>{{ t.available_seats }} Seats Left
+                        </div>
+                    </div>
+                    <button onclick="openTransportBooking('{{ t.id }}', '{{ t.name|escapejs }}', '{{ t.price }}')" class="btn-search" style="padding: 0.8rem 1.5rem; font-size: 0.85rem;">Book Now</button>
                 </div>
             </div>
         </div>
         {% empty %}
-        <div class="empty-state">
-            <p>No transport options available at the moment.</p>
+        <div class="empty-state" style="grid-column: 1/-1; text-align: center; padding: 4rem; background: #f8fafc; border-radius: 20px; border: 2px dashed #e2e8f0;">
+            <i class="fas fa-route" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1.5rem;"></i>
+            <h3 style="color: #64748b; font-weight: 700;">No matching travel found</h3>
+            <p style="color: #94a3b8;">Try adjusting your filters or search criteria</p>
         </div>
         {% endfor %}
     </div>
 </section>
+
+{% block extra_js %}
+<script>
+    document.getElementById('transport-filter-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const from = document.getElementById('filter-from').value;
+        const to = document.getElementById('filter-to').value;
+        const mode = document.getElementById('filter-mode').value;
+        
+        const list = document.getElementById('transport-list');
+        list.style.opacity = '0.5';
+        list.style.pointerEvents = 'none';
+
+        fetch(`/transport/search/?from=${from}&to=${to}&mode=${mode}`)
+            .then(res => res.json())
+            .then(data => {
+                list.innerHTML = '';
+                if (data.results.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1/-1; text-align: center; padding: 4rem; background: #f8fafc; border-radius: 20px; border: 2px dashed #e2e8f0;">
+                            <i class="fas fa-route" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1.5rem;"></i>
+                            <h3 style="color: #64748b; font-weight: 700;">No matching travel found</h3>
+                            <p style="color: #94a3b8;">Try adjusting your filters or search criteria</p>
+                        </div>
+                    `;
+                } else {
+                    data.results.forEach(t => {
+                        const seatColor = t.available_seats < 20 ? '#ef4444' : '#10b981';
+                        list.innerHTML += `
+                            <div class="transport-card" style="opacity: 0; transform: translateY(20px); transition: all 0.4s ease;">
+                                <div class="transport-header">
+                                    <h3 style="font-size: 1.1rem; font-weight: 800; color: #1e293b;">${t.name}</h3>
+                                    <span class="transport-type">${t.type}</span>
+                                </div>
+                                <div class="route-info">
+                                    <div class="location-box">
+                                        <div class="location-label">From</div>
+                                        <div class="location-city">${t.from_location}</div>
+                                    </div>
+                                    <i class="fas fa-long-arrow-alt-right route-arrow"></i>
+                                    <div class="location-box">
+                                        <div class="location-label">To</div>
+                                        <div class="location-city">${t.to_location}</div>
+                                    </div>
+                                </div>
+                                <div style="padding: 0 1.5rem 1.5rem;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1.5rem; border-top: 1px solid #f1f5f9;">
+                                        <div>
+                                            <div style="font-size: 1.5rem; font-weight: 900; color: #3b82f6;">₹${t.price.toLocaleString()}</div>
+                                            <div style="font-size: 0.8rem; font-weight: 600; color: ${seatColor};">
+                                                <i class="fas fa-user-friends" style="margin-right: 0.4rem;"></i>${t.available_seats} Seats Left
+                                            </div>
+                                        </div>
+                                        <button onclick="openTransportBooking('${t.id}', '${t.name.replace(/'/g, "\\'")}', '${t.price}')" class="btn-search" style="padding: 0.8rem 1.5rem; font-size: 0.85rem;">Book Now</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    // Trigger animation
+                    setTimeout(() => {
+                        Array.from(list.children).forEach((el, i) => {
+                            setTimeout(() => {
+                                el.style.opacity = '1';
+                                el.style.transform = 'translateY(0)';
+                            }, i * 100);
+                        });
+                    }, 50);
+                }
+            })
+            .finally(() => {
+                list.style.opacity = '1';
+                list.style.pointerEvents = 'all';
+            });
+    });
+</script>
 {% endblock %}
+{% endblock %}
